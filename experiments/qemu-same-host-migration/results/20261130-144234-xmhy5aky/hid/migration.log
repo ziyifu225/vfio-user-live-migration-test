@@ -1,0 +1,78 @@
+[1] [2026-11-30T13:44:08.158003+00:00] [simulator] {"phase": "prepare selected USB fixture", "command": "device_add", "arguments": {"bus": "simulated-xhci.0", "driver": "usb-kbd", "id": "simulated-hid", "port": "1", "serial": "integration-hid"}}
+[2] [2026-11-30T13:44:08.160239+00:00] [simulator] {"response": {"return": {}}}
+[3] [2026-11-30T13:44:09.832408+00:00] [controller] {"phase": "selected NixOS-emulated USB fixture", "bus": "2", "port": "1", "vendor": "0627", "product": "0001"}
+[4] [2026-11-30T13:44:10.377020+00:00] [source] {"phase": "systemd service started", "command": "{ path=/nix/store/kx1a0ps3vx0p3adpgll6p07qqidz0wf8-qemu-usb-migration-11.1.3/bin/qemu-system-x86_64 ; argv[]=/nix/store/kx1a0ps3vx0p3adpgll6p07qqidz0wf8-qemu-usb-migration-11.1.3/bin/qemu-system-x86_64 -name qemu-same-host-migration-hid-source -machine pc-q35-11.1 -accel tcg -cpu max -m 256 -smp 1 -nodefaults -no-user-config -display none -monitor none -nic none -no-reboot -kernel /nix/store/zd45vfk2wiibgg8r75ffdj9lxk1vjkkm-usb-integration-guest/kernel -initrd /nix/store/zd45vfk2wiibgg8r75ffdj9lxk1vjkkm-usb-integration-guest/initrd -append console=ttyS0,115200 panic=-1 rdinit=/init nokaslr experiment.kind=hid -serial file:/run/qemu-same-host-migration/hid/source.serial -qmp tcp:0.0.0.0:4444,server=on,wait=off -D /run/qemu-same-host-migration/hid/source.trace -trace events=/nix/store/9fvrfynf2bxrzczhlaw7y6a7zj0qw3xx-usb-migration-trace-events -device qemu-xhci,id=xhci,bus=pcie.0,addr=0x5 -device usb-host,id=target,bus=xhci.0,port=1,hostbus=${USB_BUS},hostport=${USB_PORT},vendorid=0x${USB_VENDOR},productid=0x${USB_PRODUCT} ; ignore_errors=no ; start_time=[Mon 2026-11-30 13:44:09 UTC] ; stop_time=[n/a] ; pid=1713 ; code=(null) ; status=0/0 }\n"}
+[5] [2026-11-30T13:44:10.377437+00:00] [source] {"command": "query-version", "arguments": null}
+[6] [2026-11-30T13:44:10.384302+00:00] [source] {"response": {"qemu": {"micro": 3, "minor": 1, "major": 11}, "package": ""}}
+[7] [2026-11-30T13:44:28.291216+00:00] [controller] {"phase": "source guest configured USB"}
+[8] [2026-11-30T13:44:28.397214+00:00] [controller] {"phase": "source device function ready"}
+[9] [2026-11-30T13:44:28.496891+00:00] [source] {"command": "query-status", "arguments": null}
+[10] [2026-11-30T13:44:28.502164+00:00] [source] {"response": {"status": "running", "running": true}}
+[11] [2026-11-30T13:44:28.502470+00:00] [source] {"command": "query-migrate", "arguments": null}
+[12] [2026-11-30T13:44:28.508163+00:00] [source] {"response": {}}
+[13] [2026-11-30T13:44:28.508464+00:00] [source] {"command": "human-monitor-command", "arguments": {"command-line": "info usb"}}
+[14] [2026-11-30T13:44:28.522257+00:00] [source] {"response": "  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard, ID: target\r\n"}
+[15] [2026-11-30T13:44:28.522378+00:00] [source] {"phase": "before migration", "status": {"status": "running", "running": true}, "migration": {}, "usb": "  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard, ID: target\r\n"}
+[16] [2026-11-30T13:44:29.066533+00:00] [destination] {"phase": "systemd service started", "command": "{ path=/nix/store/kx1a0ps3vx0p3adpgll6p07qqidz0wf8-qemu-usb-migration-11.1.3/bin/qemu-system-x86_64 ; argv[]=/nix/store/kx1a0ps3vx0p3adpgll6p07qqidz0wf8-qemu-usb-migration-11.1.3/bin/qemu-system-x86_64 -name qemu-same-host-migration-hid-destination -machine pc-q35-11.1 -accel tcg -cpu max -m 256 -smp 1 -nodefaults -no-user-config -display none -monitor none -nic none -no-reboot -kernel /nix/store/zd45vfk2wiibgg8r75ffdj9lxk1vjkkm-usb-integration-guest/kernel -initrd /nix/store/zd45vfk2wiibgg8r75ffdj9lxk1vjkkm-usb-integration-guest/initrd -append console=ttyS0,115200 panic=-1 rdinit=/init nokaslr experiment.kind=hid -serial file:/run/qemu-same-host-migration/hid/destination.serial -qmp tcp:0.0.0.0:4445,server=on,wait=off -D /run/qemu-same-host-migration/hid/destination.trace -trace events=/nix/store/9fvrfynf2bxrzczhlaw7y6a7zj0qw3xx-usb-migration-trace-events -device qemu-xhci,id=xhci,bus=pcie.0,addr=0x5 -device usb-host,id=target,bus=xhci.0,port=1,hostbus=${USB_BUS},hostport=${USB_PORT},vendorid=0x${USB_VENDOR},productid=0x${USB_PRODUCT} -S -incoming defer ; ignore_errors=no ; start_time=[Mon 2026-11-30 13:44:28 UTC] ; stop_time=[n/a] ; pid=1872 ; code=(null) ; status=0/0 }\n"}
+[17] [2026-11-30T13:44:29.066954+00:00] [destination] {"command": "query-version", "arguments": null}
+[18] [2026-11-30T13:44:29.083782+00:00] [destination] {"response": {"qemu": {"micro": 3, "minor": 1, "major": 11}, "package": ""}}
+[19] [2026-11-30T13:44:29.084116+00:00] [destination] {"command": "migrate-incoming", "arguments": {"uri": "unix:/run/qemu-same-host-migration/hid/migration.sock"}}
+[20] [2026-11-30T13:44:29.100324+00:00] [destination] {"response": {}}
+[21] [2026-11-30T13:44:29.150428+00:00] [source] {"command": "migrate", "arguments": {"uri": "unix:/run/qemu-same-host-migration/hid/migration.sock"}}
+[22] [2026-11-30T13:44:29.167103+00:00] [source] {"response": {}}
+[23] [2026-11-30T13:44:29.296525+00:00] [source] {"command": "query-migrate", "arguments": null}
+[24] [2026-11-30T13:44:29.302447+00:00] [source] {"response": {"status": "active"}}
+[25] [2026-11-30T13:44:30.419269+00:00] [source] {"command": "query-migrate", "arguments": null}
+[26] [2026-11-30T13:44:30.426160+00:00] [source] {"response": {"status": "completed"}}
+[27] [2026-11-30T13:44:30.426434+00:00] [source] {"event": {"timestamp": {"seconds": 1796046269, "microseconds": 901001}, "event": "STOP"}}
+[28] [2026-11-30T13:44:30.426728+00:00] [controller] {"phase": "VM migration completed"}
+[29] [2026-11-30T13:44:30.426915+00:00] [source] {"command": "query-status", "arguments": null}
+[30] [2026-11-30T13:44:30.432879+00:00] [source] {"response": {"status": "postmigrate", "running": false}}
+[31] [2026-11-30T13:44:30.433114+00:00] [source] {"command": "query-migrate", "arguments": null}
+[32] [2026-11-30T13:44:30.440619+00:00] [source] {"response": {"status": "completed"}}
+[33] [2026-11-30T13:44:30.441077+00:00] [source] {"command": "human-monitor-command", "arguments": {"command-line": "info usb"}}
+[34] [2026-11-30T13:44:30.461822+00:00] [source] {"response": "  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard, ID: target\r\n"}
+[35] [2026-11-30T13:44:30.462227+00:00] [source] {"phase": "after migration", "status": {"status": "postmigrate", "running": false}, "migration": {"status": "completed"}, "usb": "  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard, ID: target\r\n"}
+[36] [2026-11-30T13:44:30.568001+00:00] [destination] {"command": "query-migrate", "arguments": null}
+[37] [2026-11-30T13:44:30.573276+00:00] [destination] {"response": {"status": "completed"}}
+[38] [2026-11-30T13:44:30.573674+00:00] [controller] {"phase": "destination received migration"}
+[39] [2026-11-30T13:44:30.573891+00:00] [destination] {"command": "query-status", "arguments": null}
+[40] [2026-11-30T13:44:30.579924+00:00] [destination] {"response": {"status": "paused", "running": false}}
+[41] [2026-11-30T13:44:30.580303+00:00] [destination] {"command": "query-migrate", "arguments": null}
+[42] [2026-11-30T13:44:30.585875+00:00] [destination] {"response": {"status": "completed"}}
+[43] [2026-11-30T13:44:30.585984+00:00] [destination] {"command": "human-monitor-command", "arguments": {"command-line": "info usb"}}
+[44] [2026-11-30T13:44:30.598445+00:00] [destination] {"response": "  Device 0.1, Port 1, Speed 1.5 Mb/s, Product USB Host Device, ID: target\r\n"}
+[45] [2026-11-30T13:44:30.598528+00:00] [destination] {"phase": "before handoff", "status": {"status": "paused", "running": false}, "migration": {"status": "completed"}, "usb": "  Device 0.1, Port 1, Speed 1.5 Mb/s, Product USB Host Device, ID: target\r\n"}
+[46] [2026-11-30T13:44:30.654791+00:00] [source] {"command": "quit", "confirmation": "systemd service exit"}
+[47] [2026-11-30T13:44:32.148212+00:00] [source] {"phase": "service exited successfully"}
+[48] [2026-11-30T13:44:32.148750+00:00] [controller] {"phase": "source exited; libusb device released"}
+[49] [2026-11-30T13:44:32.148998+00:00] [simulator] {"phase": "SIMULATION: outer host USB unplug", "command": "device_del", "id": "simulated-hid"}
+[50] [2026-11-30T13:44:32.151611+00:00] [simulator] {"phase": "DEVICE_DELETED during simulated unplug", "command": "device_del", "response": {"return": {}}}
+[51] [2026-11-30T13:44:32.270732+00:00] [simulator] {"phase": "fixture absent from host; controller port released"}
+[52] [2026-11-30T13:44:32.271189+00:00] [observer] {"phase": "simulated unplug", "status": "recorded"}
+[53] [2026-11-30T13:44:32.271393+00:00] [destination] {"command": "cont", "arguments": null}
+[54] [2026-11-30T13:44:32.278785+00:00] [destination] {"response": {}}
+[55] [2026-11-30T13:44:32.279207+00:00] [destination] {"event": {"timestamp": {"seconds": 1796046272, "microseconds": 5974}, "event": "RESUME"}}
+[56] [2026-11-30T13:44:34.759501+00:00] [controller] {"phase": "guest observed USB disconnect and absence"}
+[57] [2026-11-30T13:44:34.759885+00:00] [observer] {"phase": "guest USB disconnect and absence", "status": "recorded"}
+[58] [2026-11-30T13:44:34.810897+00:00] [simulator] {"phase": "SIMULATION: outer host USB replug", "command": "device_add", "arguments": {"bus": "simulated-xhci.0", "driver": "usb-kbd", "id": "simulated-hid", "port": "1", "serial": "integration-hid"}}
+[59] [2026-11-30T13:44:34.813517+00:00] [observer] {"phase": "simulated replug", "status": "recorded"}
+[60] [2026-11-30T13:44:36.237523+00:00] [observer] {"phase": "host USB enumeration", "status": "recorded"}
+[61] [2026-11-30T13:44:36.237972+00:00] [simulator] {"phase": "replug command response", "response": {"return": {}}}
+[62] [2026-11-30T13:44:38.609489+00:00] [controller] {"phase": "destination guest has a configured USB device in the same boot"}
+[63] [2026-11-30T13:44:38.718119+00:00] [controller] {"phase": "destination device function ready"}
+[64] [2026-11-30T13:44:41.030972+00:00] [controller] {"phase": "guest continues running on destination"}
+[65] [2026-11-30T13:44:41.091178+00:00] [observer] {"phase": "USB removal and reconnection evidence", "before": {"boot": "4c82b14f-0d35-4af0-abf8-5fc1dd231947", "seq": 0, "devnum": 2}, "after": {"boot": "4c82b14f-0d35-4af0-abf8-5fc1dd231947", "seq": 6, "devnum": 3}, "disconnect_observed": true, "new_usb_address": true, "detach_trace": true, "fresh_attach_trace": true, "libusb_open_trace": true, "configuration_trace": true}
+[66] [2026-11-30T13:44:41.091547+00:00] [destination] {"command": "query-status", "arguments": null}
+[67] [2026-11-30T13:44:41.096666+00:00] [destination] {"response": {"status": "running", "running": true}}
+[68] [2026-11-30T13:44:41.096934+00:00] [destination] {"command": "query-migrate", "arguments": null}
+[69] [2026-11-30T13:44:41.101858+00:00] [destination] {"response": {"status": "completed"}}
+[70] [2026-11-30T13:44:41.101984+00:00] [destination] {"command": "human-monitor-command", "arguments": {"command-line": "info usb"}}
+[71] [2026-11-30T13:44:41.118074+00:00] [destination] {"response": "  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard, ID: target\r\n"}
+[72] [2026-11-30T13:44:41.118261+00:00] [destination] {"phase": "after reconnect procedure", "status": {"status": "running", "running": true}, "migration": {"status": "completed"}, "usb": "  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard, ID: target\r\n"}
+[73] [2026-11-30T13:44:41.118350+00:00] [controller] {"phase": "PASS: migration completed; destination running and device ready"}
+[74] [2026-11-30T13:44:41.118415+00:00] [destination] {"command": "quit", "confirmation": "systemd service exit"}
+[75] [2026-11-30T13:44:42.690697+00:00] [destination] {"phase": "service exited successfully"}
+[76] [2026-11-30T13:44:43.084498+00:00] [source] {"phase": "service exited successfully"}
+[77] [2026-11-30T13:44:43.097591+00:00] [simulator] {"phase": "cleanup before the next device", "command": "device_del", "response": {"return": {}}}
+[78] [2026-11-30T13:44:43.204441+00:00] [simulator] {"phase": "fixture absent from host; controller port released"}

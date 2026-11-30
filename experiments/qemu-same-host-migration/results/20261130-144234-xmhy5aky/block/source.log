@@ -1,0 +1,791 @@
+=== QMP and orchestration ===
+[4] [2026-11-30T13:42:56.816100+00:00] [source] {"phase": "systemd service started", "command": "{ path=/nix/store/kx1a0ps3vx0p3adpgll6p07qqidz0wf8-qemu-usb-migration-11.1.3/bin/qemu-system-x86_64 ; argv[]=/nix/store/kx1a0ps3vx0p3adpgll6p07qqidz0wf8-qemu-usb-migration-11.1.3/bin/qemu-system-x86_64 -name qemu-same-host-migration-block-source -machine pc-q35-11.1 -accel tcg -cpu max -m 256 -smp 1 -nodefaults -no-user-config -display none -monitor none -nic none -no-reboot -kernel /nix/store/zd45vfk2wiibgg8r75ffdj9lxk1vjkkm-usb-integration-guest/kernel -initrd /nix/store/zd45vfk2wiibgg8r75ffdj9lxk1vjkkm-usb-integration-guest/initrd -append console=ttyS0,115200 panic=-1 rdinit=/init nokaslr experiment.kind=block -serial file:/run/qemu-same-host-migration/block/source.serial -qmp tcp:0.0.0.0:4444,server=on,wait=off -D /run/qemu-same-host-migration/block/source.trace -trace events=/nix/store/9fvrfynf2bxrzczhlaw7y6a7zj0qw3xx-usb-migration-trace-events -device qemu-xhci,id=xhci,bus=pcie.0,addr=0x5 -device usb-host,id=target,bus=xhci.0,port=1,hostbus=${USB_BUS},hostport=${USB_PORT},vendorid=0x${USB_VENDOR},productid=0x${USB_PRODUCT} ; ignore_errors=no ; start_time=[Mon 2026-11-30 13:42:54 UTC] ; stop_time=[n/a] ; pid=915 ; code=(null) ; status=0/0 }\n"}
+[5] [2026-11-30T13:42:56.816428+00:00] [source] {"command": "query-version", "arguments": null}
+[6] [2026-11-30T13:42:56.827398+00:00] [source] {"response": {"qemu": {"micro": 3, "minor": 1, "major": 11}, "package": ""}}
+[9] [2026-11-30T13:43:17.131806+00:00] [source] {"command": "query-status", "arguments": null}
+[10] [2026-11-30T13:43:17.140605+00:00] [source] {"response": {"status": "running", "running": true}}
+[11] [2026-11-30T13:43:17.141018+00:00] [source] {"command": "query-migrate", "arguments": null}
+[12] [2026-11-30T13:43:17.150561+00:00] [source] {"response": {}}
+[13] [2026-11-30T13:43:17.150846+00:00] [source] {"command": "human-monitor-command", "arguments": {"command-line": "info usb"}}
+[14] [2026-11-30T13:43:17.162590+00:00] [source] {"response": "  Device 0.1, Port 1, Speed 5000 Mb/s, Product QEMU USB HARDDRIVE, ID: target\r\n"}
+[15] [2026-11-30T13:43:17.162808+00:00] [source] {"phase": "before migration", "status": {"status": "running", "running": true}, "migration": {}, "usb": "  Device 0.1, Port 1, Speed 5000 Mb/s, Product QEMU USB HARDDRIVE, ID: target\r\n"}
+[21] [2026-11-30T13:43:17.764175+00:00] [source] {"command": "migrate", "arguments": {"uri": "unix:/run/qemu-same-host-migration/block/migration.sock"}}
+[22] [2026-11-30T13:43:17.814725+00:00] [source] {"response": {}}
+[23] [2026-11-30T13:43:17.957956+00:00] [source] {"command": "query-migrate", "arguments": null}
+[24] [2026-11-30T13:43:17.969342+00:00] [source] {"response": {"status": "active"}}
+[25] [2026-11-30T13:43:19.077381+00:00] [source] {"command": "query-migrate", "arguments": null}
+[26] [2026-11-30T13:43:19.083630+00:00] [source] {"response": {"status": "completed"}}
+[27] [2026-11-30T13:43:19.083906+00:00] [source] {"event": {"timestamp": {"seconds": 1796046198, "microseconds": 500767}, "event": "STOP"}}
+[29] [2026-11-30T13:43:19.084119+00:00] [source] {"command": "query-status", "arguments": null}
+[30] [2026-11-30T13:43:19.088615+00:00] [source] {"response": {"status": "postmigrate", "running": false}}
+[31] [2026-11-30T13:43:19.088692+00:00] [source] {"command": "query-migrate", "arguments": null}
+[32] [2026-11-30T13:43:19.093069+00:00] [source] {"response": {"status": "completed"}}
+[33] [2026-11-30T13:43:19.093138+00:00] [source] {"command": "human-monitor-command", "arguments": {"command-line": "info usb"}}
+[34] [2026-11-30T13:43:19.106297+00:00] [source] {"response": "  Device 0.1, Port 1, Speed 5000 Mb/s, Product QEMU USB HARDDRIVE, ID: target\r\n"}
+[35] [2026-11-30T13:43:19.106470+00:00] [source] {"phase": "after migration", "status": {"status": "postmigrate", "running": false}, "migration": {"status": "completed"}, "usb": "  Device 0.1, Port 1, Speed 5000 Mb/s, Product QEMU USB HARDDRIVE, ID: target\r\n"}
+[46] [2026-11-30T13:43:19.297872+00:00] [source] {"command": "quit", "confirmation": "systemd service exit"}
+[47] [2026-11-30T13:43:20.827203+00:00] [source] {"phase": "service exited successfully"}
+[76] [2026-11-30T13:44:07.666424+00:00] [source] {"phase": "service exited successfully"}
+
+=== USB and migration trace ===
+usb_port_claim bus 0, port 1
+usb_host_auto_scan_enabled 
+usb_xhci_port_link port 1, pls 5
+usb_xhci_port_link port 2, pls 5
+usb_xhci_port_link port 3, pls 5
+usb_xhci_port_link port 4, pls 5
+usb_xhci_port_link port 5, pls 5
+usb_xhci_port_link port 6, pls 5
+usb_xhci_port_link port 7, pls 5
+usb_xhci_port_link port 8, pls 5
+usb_host_open_started dev 3:2
+usb_host_parse_config dev 3:2, value 1, active 1
+usb_host_parse_interface dev 3:2, num 0, alt 0, active 1
+usb_host_parse_endpoint dev 3:2, ep 1, in, bulk, active 1
+usb_host_parse_endpoint dev 3:2, ep 2, out, bulk, active 1
+usb_port_attach bus 0, port 1, devspeed full+high+super, portspeed full+high+super
+usb_xhci_port_link port 1, pls 0
+usb_host_open_success dev 3:2
+usb_xhci_port_link port 1, pls 0
+usb_xhci_port_link port 2, pls 5
+usb_xhci_port_link port 3, pls 5
+usb_xhci_port_link port 4, pls 5
+usb_xhci_port_link port 5, pls 5
+usb_xhci_port_link port 6, pls 5
+usb_xhci_port_link port 7, pls 5
+usb_xhci_port_link port 8, pls 5
+usb_host_req_control dev 3:2, packet 0x774be39a7d70, req 0x5, value 1, index 0
+usb_host_set_address dev 3:2, address 1
+usb_host_req_emulated dev 3:2, packet 0x774be39a7d70, status 0
+usb_host_req_control dev 3:2, packet 0x774bc430ceb8, req 0x8006, value 256, index 0
+usb_host_req_complete dev 3:2, packet 0x774bc430ceb8, status 0, length 8
+usb_host_req_control dev 3:2, packet 0x774bc43080b8, req 0x8006, value 512, index 0
+usb_host_req_complete dev 3:2, packet 0x774bc43080b8, status 0, length 9
+usb_host_req_control dev 3:2, packet 0x774bc43073d8, req 0x8006, value 512, index 0
+usb_host_req_complete dev 3:2, packet 0x774bc43073d8, status 0, length 44
+usb_host_req_control dev 3:2, packet 0x774bc43074e8, req 0x9, value 1, index 0
+usb_host_set_config dev 3:2, config 1
+usb_host_claim_interface dev 3:2, config 1, if 0
+usb_host_parse_config dev 3:2, value 1, active 1
+usb_host_parse_interface dev 3:2, num 0, alt 0, active 1
+usb_host_parse_endpoint dev 3:2, ep 1, in, bulk, active 1
+usb_host_parse_endpoint dev 3:2, ep 2, out, bulk, active 1
+usb_host_req_emulated dev 3:2, packet 0x774bc43074e8, status 0
+usb_host_req_control dev 3:2, packet 0x774bc43074e8, req 0xa1fe, value 0, index 0
+usb_host_req_complete dev 3:2, packet 0x774bc43074e8, status 0, length 1
+usb_host_req_data dev 3:2, packet 0x774bc405bf28, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc405bf28, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc40584c8, in 1, ep 1, size 36
+usb_host_req_complete dev 3:2, packet 0x774bc40584c8, status 0, length 36
+usb_host_req_data dev 3:2, packet 0x774bc405c038, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc405c038, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc405a9b8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc405a9b8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc405a9b8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc405a9b8, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc405a9b8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc405a9b8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc405a9b8, in 1, ep 1, size 18
+usb_host_req_complete dev 3:2, packet 0x774bc405a9b8, status 0, length 18
+usb_host_req_data dev 3:2, packet 0x774bc405a9b8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc405a9b8, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc405a9b8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc405a9b8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc405a9b8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc405a9b8, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc405a9b8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc405a9b8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc405a9b8, in 1, ep 1, size 8
+usb_host_req_complete dev 3:2, packet 0x774bc405a9b8, status 0, length 8
+usb_host_req_data dev 3:2, packet 0x774bc405a9b8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc405a9b8, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc405b808, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc405b808, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc405b808, in 1, ep 1, size 27
+usb_host_req_complete dev 3:2, packet 0x774bc405b808, status 0, length 27
+usb_host_req_data dev 3:2, packet 0x774bc405b808, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc405b808, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc42b1608, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc42b1608, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc4059898, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc4059898, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc42b1608, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc42b1608, status 0, length 13
+usb_xhci_port_link port 1, pls 0
+usb_xhci_port_link port 2, pls 5
+usb_xhci_port_link port 3, pls 5
+usb_xhci_port_link port 4, pls 5
+usb_xhci_port_link port 5, pls 5
+usb_xhci_port_link port 6, pls 5
+usb_xhci_port_link port 7, pls 5
+usb_xhci_port_link port 8, pls 5
+usb_xhci_port_reset port 1, warm 0
+usb_host_reset dev 3:2
+usb_xhci_port_link port 1, pls 0
+usb_host_req_control dev 3:2, packet 0x774be39a7d70, req 0x5, value 1, index 0
+usb_host_set_address dev 3:2, address 1
+usb_host_req_emulated dev 3:2, packet 0x774be39a7d70, status 0
+usb_host_req_control dev 3:2, packet 0x774bc4215e78, req 0x8006, value 256, index 0
+usb_host_req_complete dev 3:2, packet 0x774bc4215e78, status 0, length 8
+usb_host_req_control dev 3:2, packet 0x774bc404faa8, req 0x31, value 40, index 0
+usb_host_req_complete dev 3:2, packet 0x774bc404faa8, status 0, length 0
+usb_host_req_control dev 3:2, packet 0x774bc4304888, req 0x8006, value 256, index 0
+usb_host_req_complete dev 3:2, packet 0x774bc4304888, status 0, length 18
+usb_host_req_control dev 3:2, packet 0x774bc430c7d8, req 0x8006, value 3840, index 0
+usb_host_req_complete dev 3:2, packet 0x774bc430c7d8, status 0, length 5
+usb_host_req_control dev 3:2, packet 0x774bc4310fb8, req 0x8006, value 3840, index 0
+usb_host_req_complete dev 3:2, packet 0x774bc4310fb8, status 0, length 22
+usb_host_req_control dev 3:2, packet 0x774bc427da48, req 0x8006, value 512, index 0
+usb_host_req_complete dev 3:2, packet 0x774bc427da48, status 0, length 9
+usb_host_req_control dev 3:2, packet 0x774bc4059898, req 0x8006, value 512, index 0
+usb_host_req_complete dev 3:2, packet 0x774bc4059898, status 0, length 44
+usb_host_req_control dev 3:2, packet 0x774bc4365cf8, req 0x8006, value 768, index 0
+usb_host_req_complete dev 3:2, packet 0x774bc4365cf8, status 0, length 4
+usb_host_req_control dev 3:2, packet 0x774bc4366338, req 0x8006, value 770, index 1033
+usb_host_req_complete dev 3:2, packet 0x774bc4366338, status 0, length 38
+usb_host_req_control dev 3:2, packet 0x774bc4365cf8, req 0x8006, value 769, index 1033
+usb_host_req_complete dev 3:2, packet 0x774bc4365cf8, status 0, length 10
+usb_host_req_control dev 3:2, packet 0x774bc436bab8, req 0x8006, value 771, index 1033
+usb_host_req_complete dev 3:2, packet 0x774bc436bab8, status 0, length 36
+usb_host_req_control dev 3:2, packet 0x774bc4310fb8, req 0x9, value 1, index 0
+usb_host_set_config dev 3:2, config 1
+usb_host_release_interface dev 3:2, if 0
+usb_host_claim_interface dev 3:2, config 1, if 0
+usb_host_parse_config dev 3:2, value 1, active 1
+usb_host_parse_interface dev 3:2, num 0, alt 0, active 1
+usb_host_parse_endpoint dev 3:2, ep 1, in, bulk, active 1
+usb_host_parse_endpoint dev 3:2, ep 2, out, bulk, active 1
+usb_host_req_emulated dev 3:2, packet 0x774bc4310fb8, status 0
+usb_host_req_control dev 3:2, packet 0x774bc4310fb8, req 0x8006, value 774, index 1033
+usb_host_req_complete dev 3:2, packet 0x774bc4310fb8, status 0, length 58
+usb_host_req_control dev 3:2, packet 0x774bc436d998, req 0xa1fe, value 0, index 0
+usb_host_req_complete dev 3:2, packet 0x774bc436d998, status 0, length 1
+usb_host_req_data dev 3:2, packet 0x774bc46eaee8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46eaee8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc435eca8, in 1, ep 1, size 36
+usb_host_req_complete dev 3:2, packet 0x774bc435eca8, status 0, length 36
+usb_host_req_data dev 3:2, packet 0x774bc4310fb8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc4310fb8, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc435e498, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc435e498, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc4059898, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc4059898, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc46ffdf8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46ffdf8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46ffdf8, in 1, ep 1, size 8
+usb_host_req_complete dev 3:2, packet 0x774bc46ffdf8, status 0, length 8
+usb_host_req_data dev 3:2, packet 0x774bc46ffdf8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc46ffdf8, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc4700458, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc4700458, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc4700458, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc4700458, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc4700458, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc4700458, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc4703628, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc4703628, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc47034d8, in 1, ep 1, size 192
+usb_host_req_complete dev 3:2, packet 0x774bc47034d8, status 0, length 192
+usb_host_req_data dev 3:2, packet 0x774bc4704c98, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc4704c98, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc47072c8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc47072c8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc4707a18, in 1, ep 1, size 192
+usb_host_req_complete dev 3:2, packet 0x774bc4707a18, status 0, length 192
+usb_host_req_data dev 3:2, packet 0x774bc4707dd8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc4707dd8, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc4711788, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc4711788, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc4711788, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc4711788, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc47119e8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc47119e8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc4711f28, in 1, ep 1, size 8
+usb_host_req_complete dev 3:2, packet 0x774bc4711f28, status 0, length 8
+usb_host_req_data dev 3:2, packet 0x774bc4711f28, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc4711f28, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc4711f28, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc4711f28, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc4711f28, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc4711f28, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc430d948, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc430d948, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc430d948, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc430d948, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc430d948, in 1, ep 1, size 192
+usb_host_req_complete dev 3:2, packet 0x774bc430d948, status 0, length 192
+usb_host_req_data dev 3:2, packet 0x774bc430d948, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc430d948, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc430d948, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc430d948, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc430d948, in 1, ep 1, size 192
+usb_host_req_complete dev 3:2, packet 0x774bc430d948, status 0, length 192
+usb_host_req_data dev 3:2, packet 0x774bc430d948, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc430d948, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc471ac98, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc471ac98, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc471ac98, in 1, ep 1, size 4096
+usb_host_req_complete dev 3:2, packet 0x774bc471ac98, status 0, length 4096
+usb_host_req_data dev 3:2, packet 0x774bc471ac98, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc471ac98, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc46cecf8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46cecf8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46cfec8, in 1, ep 1, size 262144
+usb_host_req_complete dev 3:2, packet 0x774bc46cfec8, status 0, length 262144
+usb_host_req_data dev 3:2, packet 0x774bc450aed8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc450aed8, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc46cfec8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46cfec8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46cfec8, in 1, ep 1, size 524288
+usb_host_req_complete dev 3:2, packet 0x774bc46cfec8, status 0, length 524288
+usb_host_req_data dev 3:2, packet 0x774bc4504bd8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc4504bd8, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc46ccf88, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46ccf88, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46d0f58, in 1, ep 1, size 258048
+usb_host_req_complete dev 3:2, packet 0x774bc46d0f58, status 0, length 258048
+usb_host_req_data dev 3:2, packet 0x774bc46ccf88, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc46ccf88, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc46d2e58, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46d2e58, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46d31a8, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc46d31a8, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc46d2e58, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc46d2e58, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc46d3898, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46d3898, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46d3898, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc46d3898, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc46d3898, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc46d3898, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc46d3898, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46d3898, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46d3898, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc46d3898, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc46d3898, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc46d3898, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc46d3898, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46d3898, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46d4088, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc46d4088, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc46d4768, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc46d4768, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc46d4768, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46d4768, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46d4768, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc46d4768, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc46d4ae8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc46d4ae8, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc46d4ae8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46d4ae8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46d4ae8, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc46d4ae8, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc46d4ae8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc46d4ae8, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc46d4d48, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46d4d48, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46d4d48, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc46d4d48, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc46d4d48, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc46d4d48, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc46d50c8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46d50c8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46d50c8, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc46d50c8, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc46d54d8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc46d54d8, status 0, length 13
+migrate_set_state new state setup
+migrate_set_state new state active
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 1, ep 1, size 262144
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 262144
+usb_host_req_data dev 3:2, packet 0x774bc466cf98, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc466cf98, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 1, ep 1, size 524288
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 524288
+usb_host_req_data dev 3:2, packet 0x774bc46d3178, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc46d3178, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46d3178, in 1, ep 1, size 258048
+usb_host_req_complete dev 3:2, packet 0x774bc46d3178, status 0, length 258048
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc46d3178, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46d3178, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc46d3178, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc46d3178, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46d3178, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc46d3178, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc46d3178, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46d3178, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc46d3178, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc46d3178, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46d3178, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc46d3178, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc46d3178, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46d3178, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc46d3178, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc46d3178, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46d3178, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc46d3178, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc46d3178, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc46d3178, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc46d3178, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc46d3178, status 0, length 13
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 0, ep 2, size 31
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 31
+usb_host_req_data dev 3:2, packet 0x774bc46d3178, in 1, ep 1, size 512
+usb_host_req_complete dev 3:2, packet 0x774bc46d3178, status 0, length 512
+usb_host_req_data dev 3:2, packet 0x774bc466d2a8, in 1, ep 1, size 13
+usb_host_req_complete dev 3:2, packet 0x774bc466d2a8, status 0, length 13
+migrate_set_state new state device
+vmstate_save apic, apic
+vmstate_save timer, timer
+vmstate_save cpu_common, cpu_common
+vmstate_save cpu, cpu
+vmstate_save kvm-tpr-opt, kvm-tpr-opt
+vmstate_save fw_cfg, fw_cfg
+vmstate_save 0000:00:00.0/mch, mch
+vmstate_save PCIHost, PCIHost
+vmstate_save PCIBUS, PCIBUS
+vmstate_save dma, dma
+vmstate_save dma, dma
+vmstate_save mc146818rtc, mc146818rtc
+vmstate_save 0000:00:1f.0/ICH9LPC, ICH9LPC
+vmstate_save i8259, i8259
+vmstate_save i8259, i8259
+vmstate_save ioapic, ioapic
+vmstate_save hpet, hpet
+vmstate_save i8254, i8254
+vmstate_save pcspk, pcspk
+vmstate_save serial, serial
+vmstate_save ps2kbd, ps2kbd
+vmstate_save ps2mouse, ps2mouse
+vmstate_save pckbd, pckbd
+vmstate_save vmmouse, vmmouse
+vmstate_save port92, port92
+vmstate_save 0000:00:1f.2/ich9_ahci, ich9_ahci
+vmstate_save i2c_bus, i2c_bus
+vmstate_save 0000:00:1f.3/ich9_smb, ich9_smb
+vmstate_save 0000:00:05.0/xhci, xhci
+vmstate_save 0000:00:05.0/1/usb-host, usb-host
+vmstate_save acpi_build, acpi_build
+vmstate_save globalstate, globalstate
+migrate_set_state new state completed
+usb_host_release_interface dev 3:2, if 0
+usb_host_attach_kernel dev 3:2, if 0
+usb_host_attach_kernel dev 3:2, if 1
+usb_host_attach_kernel dev 3:2, if 2
+usb_host_attach_kernel dev 3:2, if 3
+usb_host_attach_kernel dev 3:2, if 4
+usb_host_attach_kernel dev 3:2, if 5
+usb_host_attach_kernel dev 3:2, if 6
+usb_host_attach_kernel dev 3:2, if 7
+usb_host_attach_kernel dev 3:2, if 8
+usb_host_attach_kernel dev 3:2, if 9
+usb_host_attach_kernel dev 3:2, if 10
+usb_host_attach_kernel dev 3:2, if 11
+usb_host_attach_kernel dev 3:2, if 12
+usb_host_attach_kernel dev 3:2, if 13
+usb_host_attach_kernel dev 3:2, if 14
+usb_host_attach_kernel dev 3:2, if 15
+
+=== QEMU diagnostics ===
+
+=== Guest kernel and USB observations ===
+[    0.000000] Linux version 6.18.57 (nixbld@localhost) (gcc (GCC) 15.3.0, GNU ld (GNU Binutils) 2.46) #1-NixOS SMP PREEMPT_DYNAMIC Thu Oct 15 09:58:20 UTC 2026
+[    0.000000] Command line: console=ttyS0,115200 panic=-1 rdinit=/init nokaslr experiment.kind=block
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff] reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000000ffdefff] usable
+[    0.000000] BIOS-e820: [mem 0x000000000ffdf000-0x000000000fffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff] reserved
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] SMBIOS 2.8 present.
+[    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+[    0.000000] DMI: Memory slots populated: 1/1
+[    0.000000] tsc: Fast TSC calibration failed
+[    0.000000] last_pfn = 0xffdf max_arch_pfn = 0x10000000000
+[    0.000000] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.000000] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.000000] found SMP MP-table at [mem 0x000f54c0-0x000f54cf]
+[    0.000000] Using GB pages for direct mapping
+[    0.000000] RAMDISK: [mem 0x0ede5000-0x0ffcffff]
+[    0.000000] ACPI: Early table checksum verification disabled
+[    0.000000] ACPI: RSDP 0x00000000000F52E0 000014 (v00 BOCHS )
+[    0.000000] ACPI: RSDT 0x000000000FFE22E5 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: FACP 0x000000000FFE20DD 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: DSDT 0x000000000FFE0040 00209D (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: FACS 0x000000000FFE0000 000040
+[    0.000000] ACPI: APIC 0x000000000FFE21D1 000078 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: HPET 0x000000000FFE2249 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: MCFG 0x000000000FFE2281 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: WAET 0x000000000FFE22BD 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: Reserving FACP table memory at [mem 0xffe20dd-0xffe21d0]
+[    0.000000] ACPI: Reserving DSDT table memory at [mem 0xffe0040-0xffe20dc]
+[    0.000000] ACPI: Reserving FACS table memory at [mem 0xffe0000-0xffe003f]
+[    0.000000] ACPI: Reserving APIC table memory at [mem 0xffe21d1-0xffe2248]
+[    0.000000] ACPI: Reserving HPET table memory at [mem 0xffe2249-0xffe2280]
+[    0.000000] ACPI: Reserving MCFG table memory at [mem 0xffe2281-0xffe22bc]
+[    0.000000] ACPI: Reserving WAET table memory at [mem 0xffe22bd-0xffe22e4]
+[    0.000000] No NUMA configuration found
+[    0.000000] Faking a node at [mem 0x0000000000000000-0x000000000ffdefff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x0ffd9780-0x0ffdecff]
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.000000]   DMA32    [mem 0x0000000001000000-0x000000000ffdefff]
+[    0.000000]   Normal   empty
+[    0.000000]   Device   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.000000]   node   0: [mem 0x0000000000100000-0x000000000ffdefff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000000001000-0x000000000ffdefff]
+[    0.000000] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA32: 33 pages in unavailable ranges
+[    0.000000] ACPI: PM-Timer IO Port: 0x608
+[    0.000000] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.000000] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.000000] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.000000] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.000000] CPU topo: Max. logical packages:   1
+[    0.000000] CPU topo: Max. logical dies:       1
+[    0.000000] CPU topo: Max. dies per package:   1
+[    0.000000] CPU topo: Max. threads per core:   1
+[    0.000000] CPU topo: Num. cores per package:     1
+[    0.000000] CPU topo: Num. threads per package:   1
+[    0.000000] CPU topo: Allowing 1 present CPUs plus 0 hotplug CPUs
+[    0.000000] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.000000] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.000000] [mem 0x10000000-0xafffffff] available for PCI devices
+[    0.000000] Booting paravirtualized kernel on bare hardware
+[    0.000000] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.000000] setup_percpu: NR_CPUS:384 nr_cpumask_bits:1 nr_cpu_ids:1 nr_node_ids:1
+[    0.000000] percpu: Embedded 98 pages/cpu s278528 r8192 d114688 u2097152
+[    0.000000] Kernel command line: console=ttyS0,115200 panic=-1 rdinit=/init nokaslr experiment.kind=block
+[    0.000000] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.000000] random: crng init done
+[    0.000000] printk: log buffer data + meta data: 262144 + 917504 = 1179648 bytes
+[    0.000000] Dentry cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 65405
+[    0.000000] Policy zone: DMA32
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[    0.000000] allocated 524288 bytes of page_ext
+[    0.000000] ftrace: allocating 48753 entries in 192 pages
+[    0.000000] ftrace: allocated 192 pages with 2 groups
+[    0.000000] Dynamic Preempt: lazy
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=384 to nr_cpu_ids=1.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Rude variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+[    0.000000] RCU Tasks: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[    0.000000] RCU Tasks Rude: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[    0.000000] RCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[    0.000000] NR_IRQS: 24832, nr_irqs: 256, preallocated irqs: 16
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.000000] kfence: initialized - using 2097152 bytes for 255 objects at 0x(____ptrval____)-0x(____ptrval____)
+[    0.000000] Console: colour *CGA 80x25
+[    0.000000] printk: legacy console [ttyS0] enabled
+[    0.000000] ACPI: Core revision 20250807
+[    0.000000] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.007000] APIC: Switch to symmetric I/O mode setup
+[    0.011000] x2apic: IRQ remapping doesn't support X2APIC mode
+[    0.023000] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.033000] tsc: Unable to calibrate against PIT
+[    0.034000] tsc: using HPET reference calibration
+[    0.035000] tsc: Detected 2495.610 MHz processor
+[    0.001467] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x23f906bf167, max_idle_ns: 440795203453 ns
+[    0.005591] Calibrating delay loop (skipped), value calculated using timer frequency.. 4991.22 BogoMIPS (lpj=2495610)
+[    0.019488] x86/cpu: User Mode Instruction Prevention (UMIP) activated
+[    0.050589] Last level iTLB entries: 4KB 0, 2MB 0, 4MB 0
+[    0.051345] Last level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0
+[    0.058828] mitigations: Enabled attack vectors: user_kernel, user_user, guest_host, guest_guest, SMT mitigations: auto
+[    0.063495] Speculative Store Bypass: Vulnerable
+[    0.065827] Spectre V2 : Mitigation: Retpolines
+[    0.067697] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.068600] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[    0.085701] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+[    0.091981] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+[    0.093317] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+[    0.095377] x86/fpu: Supporting XSAVE feature 0x008: 'MPX bounds registers'
+[    0.096320] x86/fpu: Supporting XSAVE feature 0x010: 'MPX CSR'
+[    0.098317] x86/fpu: Supporting XSAVE feature 0x200: 'Protection Keys User registers'
+[    0.100322] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+[    0.101365] x86/fpu: xstate_offset[3]:  960, xstate_sizes[3]:   64
+[    0.103319] x86/fpu: xstate_offset[4]: 1024, xstate_sizes[4]:   64
+[    0.104323] x86/fpu: xstate_offset[9]: 2688, xstate_sizes[9]:    8
+[    0.105383] x86/fpu: Enabled xstate features 0x21f, context size is 2696 bytes, using 'standard' format.
+[    1.906937] Freeing SMP alternatives memory: 44K
+[    1.910694] pid_max: default: 32768 minimum: 301
+[    1.965496] LSM: initializing lsm=capability,landlock,yama,selinux,ipe,bpf,ima
+[    1.975785] landlock: Up and running.
+[    1.976344] Yama: becoming mindful.
+[    1.977767] SELinux:  Initializing.
+[    1.993919] LSM support for eBPF active
+[    2.008838] Mount-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+[    2.011487] Mountpoint-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+[    2.247431] smpboot: CPU0: AMD QEMU TCG CPU version 2.5+ (family: 0x6, model: 0x6, stepping: 0x3)
+[    2.291365] Performance Events: PMU not available due to virtualization, using software events only.
+[    2.298492] signal: max sigframe size: 3632
+[    2.312619] rcu: Hierarchical SRCU implementation.
+[    2.313403] rcu: 	Max phase no-delay instances is 400.
+[    2.350320] NMI watchdog: Perf NMI watchdog permanently disabled
+[    2.359022] smp: Bringing up secondary CPUs ...
+[    2.365784] smp: Brought up 1 node, 1 CPU
+[    2.367650] smpboot: Total of 1 processors activated (4991.22 BogoMIPS)
+[    2.397910] Memory: 181256K/261620K available (17174K kernel code, 2723K rwdata, 13612K rodata, 3656K init, 2976K bss, 75432K reserved, 0K cma-reserved)
+[    2.437461] devtmpfs: initialized
+[    2.464356] x86/mm: Memory block size: 128MB
+[    2.509323] posixtimers hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    2.511752] futex hash table entries: 256 (16384 bytes on 1 NUMA nodes, total 16 KiB, linear).
+[    2.530877] pinctrl core: initialized pinctrl subsystem
+[    2.565605] PM: RTC time: 13:43:02, date: 2026-11-30
+[    2.639910] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    2.664560] DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+[    2.667855] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    2.669372] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    2.671525] audit: initializing netlink subsys (disabled)
+[    2.685668] audit: type=2000 audit(1796046181.715:1): state=initialized audit_enabled=0 res=1
+[    2.708512] thermal_sys: Registered thermal governor 'fair_share'
+[    2.708734] thermal_sys: Registered thermal governor 'bang_bang'
+[    2.709541] thermal_sys: Registered thermal governor 'step_wise'
+[    2.710306] thermal_sys: Registered thermal governor 'user_space'
+[    2.711304] thermal_sys: Registered thermal governor 'power_allocator'
+[    2.715684] cpuidle: using governor menu
+[    2.723652] acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5
+[    2.741451] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+[    2.748463] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+[    2.765843] PCI: Using configuration type 1 for base access
+[    2.792462] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    2.853703] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    2.854495] HugeTLB: 16380 KiB vmemmap can be freed for a 1.00 GiB page
+[    2.861482] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    2.862309] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    3.081680] ACPI: Added _OSI(Module Device)
+[    3.082356] ACPI: Added _OSI(Processor Device)
+[    3.087321] ACPI: Added _OSI(Processor Aggregator Device)
+[    3.506571] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    3.689730] ACPI: Interpreter enabled
+[    3.695368] ACPI: PM: (supports S0 S3 S4 S5)
+[    3.696011] ACPI: Using IOAPIC for interrupt routing
+[    3.706586] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    3.708488] PCI: Using E820 reservations for host bridge windows
+[    3.727380] ACPI: Enabled 2 GPEs in block 00 to 3F
+[    3.900606] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    3.903581] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+[    3.910615] acpi PNP0A08:00: _OSC: platform does not support [PCIeHotplug LTR]
+[    3.916936] acpi PNP0A08:00: _OSC: OS now controls [PME AER PCIeCapability]
+[    3.938744] PCI host bridge to bus 0000:00
+[    3.940482] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    3.942415] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    3.943326] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    3.944313] pci_bus 0000:00: root bus resource [mem 0x10000000-0xafffffff window]
+[    3.945313] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+[    3.946307] pci_bus 0000:00: root bus resource [mem 0x100000000-0x8ffffffff window]
+[    3.949732] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    3.966382] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+[    4.020497] pci 0000:00:05.0: [1b36:000d] type 00 class 0x0c0330 PCIe Root Complex Integrated Endpoint
+[    4.025567] pci 0000:00:05.0: BAR 0 [mem 0xfebf8000-0xfebfbfff 64bit]
+[    4.030464] pci 0000:00:05.0: enabling Extended Tags
+[    4.041442] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+[    4.044778] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+[    4.049655] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+[    4.055358] pci 0000:00:1f.2: BAR 4 [io  0xc040-0xc05f]
+[    4.056443] pci 0000:00:1f.2: BAR 5 [mem 0xfebfc000-0xfebfcfff]
+[    4.063669] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+[    4.066459] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f]
+[    4.099534] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    4.105519] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    4.109543] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    4.113016] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    4.116711] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+[    4.120817] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+[    4.125482] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+[    4.131374] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+[    4.133709] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+[    4.135635] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+[    4.137637] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+[    4.139400] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+[    4.140569] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+[    4.142416] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+[    4.143546] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+[    4.144600] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+[    4.168523] iommu: Default domain type: Translated
+[    4.169371] iommu: DMA domain TLB invalidation policy: lazy mode
+[    4.174853] ACPI: bus type USB registered
+[    4.177651] usbcore: registered new interface driver usbfs
+[    4.179646] usbcore: registered new interface driver hub
+[    4.180714] usbcore: registered new device driver usb
+[    4.227626] NetLabel: Initializing
+[    4.229443] NetLabel:  domain hash size = 128
+[    4.230338] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    4.235670] NetLabel:  unlabeled traffic allowed by default
+[    4.237549] PCI: Using ACPI for IRQ routing
+[    4.270719] vgaarb: loaded
+[    4.273037] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+[    4.274329] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+[    4.284562] clocksource: Switched to clocksource tsc-early
+[    4.338675] VFS: Disk quotas dquot_6.6.0
+[    4.340175] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    4.356345] pnp: PnP ACPI init
+[    4.366705] ACPI: IRQ 4 override to edge(!), high(!)
+[    4.371640] system 00:03: [mem 0xb0000000-0xbfffffff window] has been reserved
+[    4.382702] pnp: PnP ACPI: found 4 devices
+[    4.499321] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    4.505696] NET: Registered PF_INET protocol family
+[    4.512175] IP idents hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    4.729233] tcp_listen_portaddr_hash hash table entries: 256 (order: 0, 4096 bytes, linear)
+[    4.732383] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    4.734208] TCP established hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    4.736438] TCP bind hash table entries: 2048 (order: 4, 65536 bytes, linear)
+[    4.738387] TCP: Hash tables configured (established 2048 bind 2048)
+[    4.745272] MPTCP token hash table entries: 256 (order: 1, 6144 bytes, linear)
+[    4.747407] UDP hash table entries: 256 (order: 2, 16384 bytes, linear)
+[    4.749783] UDP-Lite hash table entries: 256 (order: 2, 16384 bytes, linear)
+[    4.757953] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    4.761332] NET: Registered PF_XDP protocol family
+[    4.764971] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    4.766034] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    4.767095] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    4.768208] pci_bus 0000:00: resource 7 [mem 0x10000000-0xafffffff window]
+[    4.769321] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+[    4.770257] pci_bus 0000:00: resource 9 [mem 0x100000000-0x8ffffffff window]
+[    4.787229] ACPI: \_SB_.GSIF: Enabled at IRQ 21
+[    4.820170] pci 0000:00:05.0: quirk_usb_early_handoff+0x0/0x7c0 took 46528 usecs
+[    4.827241] PCI: CLS 0 bytes, default 64
+[    4.865397] Trying to unpack rootfs image as initramfs...
+[    5.481193] Initialise system trusted keyrings
+[    5.496755] workingset: timestamp_bits=40 max_order=16 bucket_order=0
+[    5.886122] tsc: Refined TSC clocksource calibration: 2495.938 MHz
+[    5.889785] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x23fa3cb64f7, max_idle_ns: 440795318955 ns
+[    5.901685] clocksource: Switched to clocksource tsc
+[    5.992150] Key type asymmetric registered
+[    5.996987] Asymmetric key parser 'x509' registered
+[    6.001847] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 248)
+[    6.013201] io scheduler mq-deadline registered
+[    6.014388] io scheduler kyber registered
+[    6.061036] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    6.092413] 00:02: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    6.170324] Linux agpgart interface v0.103
+[    6.179276] ACPI: bus type drm_connector registered
+[    6.247307] usbcore: registered new interface driver usbserial_generic
+[    6.253055] usbserial: USB Serial support registered for generic
+[    6.260316] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled
+[    6.273956] drop_monitor: Initializing network drop monitor service
+[    6.280680] NET: Registered PF_INET6 protocol family
+[    6.350171] Segment Routing with IPv6
+[    6.360127] In-situ OAM (IOAM) with IPv6
+[    6.396056] IPI shorthand broadcast: enabled
+[    6.619969] sched_clock: Marking stable (6655323763, -35736164)->(6989221500, -369633901)
+[    6.647014] registered taskstats version 1
+[    6.671308] Loading compiled-in X.509 certificates
+[    7.104231] Demotion targets for Node 0: null
+[    7.112653] Key type .fscrypt registered
+[    7.113232] Key type fscrypt-provisioning registered
+[    7.136394] ima: No TPM chip found, activating TPM-bypass!
+[    7.139610] ima: Allocated hash algorithm: sha1
+[    7.170066] ima: No architecture policies found
+[    7.209829] PM:   Magic number: 2:350:737
+[    7.262855] RAS: Correctable Errors collector initialized.
+[    7.487960] clk: Disabling unused clocks
+[    7.492985] PM: genpd: Disabling unused power domains
+[   10.482861] Freeing initrd memory: 18348K
+[   10.808757] Freeing unused decrypted memory: 2028K
+[   10.997295] Freeing unused kernel image (initmem) memory: 3656K
+[   10.999131] Write protecting the kernel read-only data: 32768k
+[   11.008627] Freeing unused kernel image (text/rodata gap) memory: 1256K
+[   11.012019] Freeing unused kernel image (rodata/data gap) memory: 724K
+[   11.525335] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[   11.527942] Run /init as init process
+[   12.782964] xhci_hcd 0000:00:05.0: xHCI Host Controller
+[   12.785100] xhci_hcd 0000:00:05.0: new USB bus registered, assigned bus number 1
+[   12.803066] xhci_hcd 0000:00:05.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[   12.827366] xhci_hcd 0000:00:05.0: xHCI Host Controller
+[   12.828712] xhci_hcd 0000:00:05.0: new USB bus registered, assigned bus number 2
+[   12.831567] xhci_hcd 0000:00:05.0: Host supports USB 3.0 SuperSpeed
+[   12.855594] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.18
+[   12.858087] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[   12.860730] usb usb1: Product: xHCI Host Controller
+[   12.861733] usb usb1: Manufacturer: Linux 6.18.57 xhci-hcd
+[   12.863206] usb usb1: SerialNumber: 0000:00:05.0
+[   12.887784] hub 1-0:1.0: USB hub found
+[   12.895254] hub 1-0:1.0: 4 ports detected
+[   12.923066] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[   12.928476] usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 6.18
+[   12.930354] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[   12.931871] usb usb2: Product: xHCI Host Controller
+[   12.932965] usb usb2: Manufacturer: Linux 6.18.57 xhci-hcd
+[   12.934070] usb usb2: SerialNumber: 0000:00:05.0
+[   12.943036] hub 2-0:1.0: USB hub found
+[   12.944734] hub 2-0:1.0: 4 ports detected
+[   13.343593] hid: raw HID events driver (C) Jiri Kosina
+[   13.414817] usbcore: registered new interface driver usbhid
+[   13.415782] usbhid: USB HID core driver
+[   13.583651] usb 2-1: new SuperSpeed USB device number 2 using xhci_hcd
+[   13.638053] usb 2-1: New USB device found, idVendor=46f4, idProduct=0001, bcdDevice= 0.00
+[   13.639664] usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[   13.640822] usb 2-1: Product: QEMU USB HARDDRIVE
+[   13.645835] usb 2-1: Manufacturer: QEMU
+[   13.647078] usb 2-1: SerialNumber: integration-block
+[   13.971820] SCSI subsystem initialized
+[   14.060006] usb-storage 2-1:1.0: USB Mass Storage device detected
+[   14.073291] scsi host0: usb-storage 2-1:1.0
+[   14.087218] usbcore: registered new interface driver usb-storage
+[   14.176127] usbcore: registered new interface driver uas
+[   14.436082] usbcore: registered new interface driver ftdi_sio
+[   14.437814] usbserial: USB Serial support registered for FTDI USB Serial Device
+[   14.603783] usbcore: registered new interface driver cdc_ether
+INTEGRATION_USB kind=block boot=380793bb-fe52-4c84-9808-5f674beaa23c seq=0 state=present devnum=2 config=1
+[   15.158274] scsi 0:0:0:0: Direct-Access     QEMU     QEMU HARDDISK    2.5+ PQ: 0 ANSI: 5
+[   15.211841] sd 0:0:0:0: [sda] 2048 512-byte logical blocks: (1.05 MB/1.00 MiB)
+[   15.225848] sd 0:0:0:0: [sda] Write Protect is on
+[   15.235930] sd 0:0:0:0: [sda] Write cache: disabled, read cache: enabled, supports DPO and FUA
+[   15.308999] sd 0:0:0:0: [sda] Attached SCSI disk
+INTEGRATION_USB kind=block boot=380793bb-fe52-4c84-9808-5f674beaa23c seq=1 state=present devnum=2 config=1
+INTEGRATION_STORAGE boot=380793bb-fe52-4c84-9808-5f674beaa23c seq=1 sha256=0449c2698671425c1d18d274660ad53ee27fe7ab9a395ab28b5c0204acd0ee5c
+INTEGRATION_USB kind=block boot=380793bb-fe52-4c84-9808-5f674beaa23c seq=2 state=present devnum=2 config=1
+INTEGRATION_STORAGE boot=380793bb-fe52-4c84-9808-5f674beaa23c seq=2 sha256=0449c2698671425c1d18d274660ad53ee27fe7ab9a395ab28b5c0204acd0ee5c

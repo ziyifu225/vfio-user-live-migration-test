@@ -1,0 +1,8 @@
+Result: PASS
+Device: net (usb-net)
+Passthrough: usb-host / libusb, backed by the outer VM's emulated USB device
+Reconnect: simulated on outer host; destination usb-host rescans automatically
+VM migration: PASS
+Guest USB disconnect observation: observed
+New USB device number observation: observed
+Device function: ready on source and destination

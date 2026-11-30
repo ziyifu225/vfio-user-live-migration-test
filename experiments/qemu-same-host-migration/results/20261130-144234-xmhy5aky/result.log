@@ -1,0 +1,6 @@
+Experiment: qemu-same-host-migration
+Result: PASS
+block: PASS
+hid: PASS
+serial: PASS
+net: PASS

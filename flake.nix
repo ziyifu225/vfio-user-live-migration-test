@@ -39,16 +39,21 @@
         softfloatSource = qemu-softfloat;
         testfloatSource = qemu-testfloat;
       };
+      testutils = import ./nix/testutils.nix { inherit pkgs; };
+      sameHostMigration = import ./experiments/qemu-same-host-migration {
+        inherit pkgs testutils;
+        qemu = experiment.qemu;
+      };
     in
     {
-      packages.${system} = {
+      packages.${system} = sameHostMigration.packages // {
         qemu-physical-device = experiment.runner;
         qemu-physical-device-qemu = experiment.qemu;
         qemu-physical-device-guest = experiment.guest;
         qemu-physical-device-test = experiment.hardwareTest;
         default = experiment.hardwareTest;
       };
-      apps.${system} = {
+      apps.${system} = sameHostMigration.apps // {
         qemu-physical-device = {
           type = "app";
           program = "${experiment.runner}/bin/qemu-physical-device";
@@ -61,7 +66,7 @@
         };
         default = self.apps.${system}.qemu-physical-device-test;
       };
-      checks.${system} = {
+      checks.${system} = sameHostMigration.checks // {
         runner =
           pkgs.runCommand "migration-runner-tests"
             {

@@ -1,0 +1,883 @@
+=== QMP and orchestration ===
+[16] [2026-11-30T13:44:29.066533+00:00] [destination] {"phase": "systemd service started", "command": "{ path=/nix/store/kx1a0ps3vx0p3adpgll6p07qqidz0wf8-qemu-usb-migration-11.1.3/bin/qemu-system-x86_64 ; argv[]=/nix/store/kx1a0ps3vx0p3adpgll6p07qqidz0wf8-qemu-usb-migration-11.1.3/bin/qemu-system-x86_64 -name qemu-same-host-migration-hid-destination -machine pc-q35-11.1 -accel tcg -cpu max -m 256 -smp 1 -nodefaults -no-user-config -display none -monitor none -nic none -no-reboot -kernel /nix/store/zd45vfk2wiibgg8r75ffdj9lxk1vjkkm-usb-integration-guest/kernel -initrd /nix/store/zd45vfk2wiibgg8r75ffdj9lxk1vjkkm-usb-integration-guest/initrd -append console=ttyS0,115200 panic=-1 rdinit=/init nokaslr experiment.kind=hid -serial file:/run/qemu-same-host-migration/hid/destination.serial -qmp tcp:0.0.0.0:4445,server=on,wait=off -D /run/qemu-same-host-migration/hid/destination.trace -trace events=/nix/store/9fvrfynf2bxrzczhlaw7y6a7zj0qw3xx-usb-migration-trace-events -device qemu-xhci,id=xhci,bus=pcie.0,addr=0x5 -device usb-host,id=target,bus=xhci.0,port=1,hostbus=${USB_BUS},hostport=${USB_PORT},vendorid=0x${USB_VENDOR},productid=0x${USB_PRODUCT} -S -incoming defer ; ignore_errors=no ; start_time=[Mon 2026-11-30 13:44:28 UTC] ; stop_time=[n/a] ; pid=1872 ; code=(null) ; status=0/0 }\n"}
+[17] [2026-11-30T13:44:29.066954+00:00] [destination] {"command": "query-version", "arguments": null}
+[18] [2026-11-30T13:44:29.083782+00:00] [destination] {"response": {"qemu": {"micro": 3, "minor": 1, "major": 11}, "package": ""}}
+[19] [2026-11-30T13:44:29.084116+00:00] [destination] {"command": "migrate-incoming", "arguments": {"uri": "unix:/run/qemu-same-host-migration/hid/migration.sock"}}
+[20] [2026-11-30T13:44:29.100324+00:00] [destination] {"response": {}}
+[36] [2026-11-30T13:44:30.568001+00:00] [destination] {"command": "query-migrate", "arguments": null}
+[37] [2026-11-30T13:44:30.573276+00:00] [destination] {"response": {"status": "completed"}}
+[39] [2026-11-30T13:44:30.573891+00:00] [destination] {"command": "query-status", "arguments": null}
+[40] [2026-11-30T13:44:30.579924+00:00] [destination] {"response": {"status": "paused", "running": false}}
+[41] [2026-11-30T13:44:30.580303+00:00] [destination] {"command": "query-migrate", "arguments": null}
+[42] [2026-11-30T13:44:30.585875+00:00] [destination] {"response": {"status": "completed"}}
+[43] [2026-11-30T13:44:30.585984+00:00] [destination] {"command": "human-monitor-command", "arguments": {"command-line": "info usb"}}
+[44] [2026-11-30T13:44:30.598445+00:00] [destination] {"response": "  Device 0.1, Port 1, Speed 1.5 Mb/s, Product USB Host Device, ID: target\r\n"}
+[45] [2026-11-30T13:44:30.598528+00:00] [destination] {"phase": "before handoff", "status": {"status": "paused", "running": false}, "migration": {"status": "completed"}, "usb": "  Device 0.1, Port 1, Speed 1.5 Mb/s, Product USB Host Device, ID: target\r\n"}
+[53] [2026-11-30T13:44:32.271393+00:00] [destination] {"command": "cont", "arguments": null}
+[54] [2026-11-30T13:44:32.278785+00:00] [destination] {"response": {}}
+[55] [2026-11-30T13:44:32.279207+00:00] [destination] {"event": {"timestamp": {"seconds": 1796046272, "microseconds": 5974}, "event": "RESUME"}}
+[66] [2026-11-30T13:44:41.091547+00:00] [destination] {"command": "query-status", "arguments": null}
+[67] [2026-11-30T13:44:41.096666+00:00] [destination] {"response": {"status": "running", "running": true}}
+[68] [2026-11-30T13:44:41.096934+00:00] [destination] {"command": "query-migrate", "arguments": null}
+[69] [2026-11-30T13:44:41.101858+00:00] [destination] {"response": {"status": "completed"}}
+[70] [2026-11-30T13:44:41.101984+00:00] [destination] {"command": "human-monitor-command", "arguments": {"command-line": "info usb"}}
+[71] [2026-11-30T13:44:41.118074+00:00] [destination] {"response": "  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard, ID: target\r\n"}
+[72] [2026-11-30T13:44:41.118261+00:00] [destination] {"phase": "after reconnect procedure", "status": {"status": "running", "running": true}, "migration": {"status": "completed"}, "usb": "  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard, ID: target\r\n"}
+[74] [2026-11-30T13:44:41.118415+00:00] [destination] {"command": "quit", "confirmation": "systemd service exit"}
+[75] [2026-11-30T13:44:42.690697+00:00] [destination] {"phase": "service exited successfully"}
+
+=== USB and migration trace ===
+usb_port_claim bus 0, port 1
+usb_host_auto_scan_enabled 
+usb_xhci_port_link port 1, pls 5
+usb_xhci_port_link port 2, pls 5
+usb_xhci_port_link port 3, pls 5
+usb_xhci_port_link port 4, pls 5
+usb_xhci_port_link port 5, pls 5
+usb_xhci_port_link port 6, pls 5
+usb_xhci_port_link port 7, pls 5
+usb_xhci_port_link port 8, pls 5
+migrate_set_state new state setup
+migrate_set_state new state active
+vmstate_load_state configuration v0
+vmstate_load ram, (old)
+vmstate_load ram, (old)
+vmstate_load ram, (old)
+vmstate_load ram, (old)
+vmstate_load ram, (old)
+vmstate_load ram, (old)
+vmstate_load ram, (old)
+vmstate_load ram, (old)
+vmstate_load ram, (old)
+vmstate_load ram, (old)
+vmstate_load ram, (old)
+vmstate_load ram, (old)
+vmstate_load ram, (old)
+vmstate_load apic, apic
+vmstate_load_state apic v3
+vmstate_load timer, timer
+vmstate_load_state timer v2
+vmstate_load cpu_common, cpu_common
+vmstate_load_state cpu_common v1
+vmstate_load cpu, cpu
+vmstate_load_state cpu v12
+vmstate_load_state fpreg v0
+vmstate_load_state fpreg_tmp v0
+vmstate_load_state fpreg v0
+vmstate_load_state fpreg_tmp v0
+vmstate_load_state fpreg v0
+vmstate_load_state fpreg_tmp v0
+vmstate_load_state fpreg v0
+vmstate_load_state fpreg_tmp v0
+vmstate_load_state fpreg v0
+vmstate_load_state fpreg_tmp v0
+vmstate_load_state fpreg v0
+vmstate_load_state fpreg_tmp v0
+vmstate_load_state fpreg v0
+vmstate_load_state fpreg_tmp v0
+vmstate_load_state fpreg v0
+vmstate_load_state fpreg_tmp v0
+vmstate_load_state segment v1
+vmstate_load_state segment v1
+vmstate_load_state segment v1
+vmstate_load_state segment v1
+vmstate_load_state segment v1
+vmstate_load_state segment v1
+vmstate_load_state segment v1
+vmstate_load_state segment v1
+vmstate_load_state segment v1
+vmstate_load_state segment v1
+vmstate_load_state xmm_reg v1
+vmstate_load_state xmm_reg v1
+vmstate_load_state xmm_reg v1
+vmstate_load_state xmm_reg v1
+vmstate_load_state xmm_reg v1
+vmstate_load_state xmm_reg v1
+vmstate_load_state xmm_reg v1
+vmstate_load_state xmm_reg v1
+vmstate_load_state xmm_reg v1
+vmstate_load_state xmm_reg v1
+vmstate_load_state xmm_reg v1
+vmstate_load_state xmm_reg v1
+vmstate_load_state xmm_reg v1
+vmstate_load_state xmm_reg v1
+vmstate_load_state xmm_reg v1
+vmstate_load_state xmm_reg v1
+vmstate_load_state mtrr_var v1
+vmstate_load_state mtrr_var v1
+vmstate_load_state mtrr_var v1
+vmstate_load_state mtrr_var v1
+vmstate_load_state mtrr_var v1
+vmstate_load_state mtrr_var v1
+vmstate_load_state mtrr_var v1
+vmstate_load_state mtrr_var v1
+vmstate_load_state ymmh_reg v1
+vmstate_load_state ymmh_reg v1
+vmstate_load_state ymmh_reg v1
+vmstate_load_state ymmh_reg v1
+vmstate_load_state ymmh_reg v1
+vmstate_load_state ymmh_reg v1
+vmstate_load_state ymmh_reg v1
+vmstate_load_state ymmh_reg v1
+vmstate_load_state ymmh_reg v1
+vmstate_load_state ymmh_reg v1
+vmstate_load_state ymmh_reg v1
+vmstate_load_state ymmh_reg v1
+vmstate_load_state ymmh_reg v1
+vmstate_load_state ymmh_reg v1
+vmstate_load_state ymmh_reg v1
+vmstate_load_state ymmh_reg v1
+vmstate_load_state cpu/poll_control_msr v1
+vmstate_load_state cpu/msr_ia32_misc_enable v1
+vmstate_load_state cpu/msr_smi_count v1
+vmstate_load_state cpu/pkru v1
+vmstate_load kvm-tpr-opt, kvm-tpr-opt
+vmstate_load_state kvm-tpr-opt v1
+vmstate_load_state kvmvapic-guest-rom v1
+vmstate_load_state kvmvapic-handlers v1
+vmstate_load_state kvmvapic-handlers v1
+vmstate_load fw_cfg, fw_cfg
+vmstate_load_state fw_cfg v2
+vmstate_load_state fw_cfg/dma v0
+vmstate_load_state fw_cfg/acpi_mr v1
+vmstate_load 0000:00:00.0/mch, mch
+vmstate_load_state mch v1
+vmstate_load_state PCIDevice v2
+vmstate_load PCIHost, PCIHost
+vmstate_load_state PCIHost v1
+vmstate_load PCIBUS, PCIBUS
+vmstate_load_state PCIBUS v1
+vmstate_load dma, dma
+vmstate_load_state dma v1
+vmstate_load_state dma_regs v1
+vmstate_load_state dma_regs v1
+vmstate_load_state dma_regs v1
+vmstate_load_state dma_regs v1
+vmstate_load dma, dma
+vmstate_load_state dma v1
+vmstate_load_state dma_regs v1
+vmstate_load_state dma_regs v1
+vmstate_load_state dma_regs v1
+vmstate_load_state dma_regs v1
+vmstate_load mc146818rtc, mc146818rtc
+vmstate_load_state mc146818rtc v3
+vmstate_load 0000:00:1f.0/ICH9LPC, ICH9LPC
+vmstate_load_state ICH9LPC v1
+vmstate_load_state PCIDevice v2
+vmstate_load_state APM State v1
+vmstate_load_state ich9_pm v1
+vmstate_load_state ich9_pm/memhp v1
+vmstate_load_state memory hotplug state v1
+vmstate_load_state ich9_pm/tco v1
+vmstate_load_state tco io device status v1
+vmstate_load_state ich9_pm/cpuhp v1
+vmstate_load_state CPU hotplug state v1
+vmstate_load_state CPU hotplug device state v1
+vmstate_load_state ich9_pm/pcihp v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load_state acpi_pcihp_pci_status v1
+vmstate_load i8259, i8259
+vmstate_load_state i8259 v1
+vmstate_load i8259, i8259
+vmstate_load_state i8259 v1
+vmstate_load ioapic, ioapic
+vmstate_load_state ioapic v3
+vmstate_load hpet, hpet
+vmstate_load_state hpet v2
+vmstate_load_state hpet_timer v1
+vmstate_load_state hpet_timer v1
+vmstate_load_state hpet_timer v1
+vmstate_load_state hpet/offset v1
+vmstate_load i8254, i8254
+vmstate_load_state i8254 v3
+vmstate_load_state pit channel v2
+vmstate_load_state pit channel v2
+vmstate_load_state pit channel v2
+vmstate_load pcspk, pcspk
+vmstate_load_state pcspk v1
+vmstate_load serial, serial
+vmstate_load_state serial v3
+vmstate_load_state serial v3
+vmstate_load ps2kbd, ps2kbd
+vmstate_load_state ps2kbd v3
+vmstate_load_state PS2 Common State v3
+vmstate_load ps2mouse, ps2mouse
+vmstate_load_state ps2mouse v2
+vmstate_load_state PS2 Common State v3
+vmstate_load pckbd, pckbd
+vmstate_load_state pckbd v3
+vmstate_load_state pckbd v3
+vmstate_load_state pckbd/extended_state v0
+vmstate_load vmmouse, vmmouse
+vmstate_load_state vmmouse v0
+vmstate_load port92, port92
+vmstate_load_state port92 v1
+vmstate_load 0000:00:1f.2/ich9_ahci, ich9_ahci
+vmstate_load_state ich9_ahci v1
+vmstate_load_state PCIDevice v2
+vmstate_load_state ahci v1
+vmstate_load_state ahci port v1
+vmstate_load_state ide_bus v1
+vmstate_load_state ide_drive v3
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ahci port v1
+vmstate_load_state ide_bus v1
+vmstate_load_state ide_drive v3
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ahci port v1
+vmstate_load_state ide_bus v1
+vmstate_load_state ide_drive v3
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ahci port v1
+vmstate_load_state ide_bus v1
+vmstate_load_state ide_drive v3
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ahci port v1
+vmstate_load_state ide_bus v1
+vmstate_load_state ide_drive v3
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ahci port v1
+vmstate_load_state ide_bus v1
+vmstate_load_state ide_drive v3
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load_state ncq state v1
+vmstate_load i2c_bus, i2c_bus
+vmstate_load_state i2c_bus v1
+vmstate_load 0000:00:1f.3/ich9_smb, ich9_smb
+vmstate_load_state ich9_smb v1
+vmstate_load_state PCIDevice v2
+vmstate_load_state pmsmb v1
+vmstate_load 0000:00:05.0/xhci, xhci
+vmstate_load_state xhci v1
+vmstate_load_state PCIDevice v2
+vmstate_load_state msix v0
+vmstate_load_state xhci-core v1
+vmstate_load_state xhci-port v1
+vmstate_load_state xhci-port v1
+vmstate_load_state xhci-port v1
+vmstate_load_state xhci-port v1
+vmstate_load_state xhci-port v1
+vmstate_load_state xhci-port v1
+vmstate_load_state xhci-port v1
+vmstate_load_state xhci-port v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-slot v1
+vmstate_load_state xhci-intr v1
+vmstate_load_state xhci-intr v1
+vmstate_load_state xhci-intr v1
+vmstate_load_state xhci-intr v1
+vmstate_load_state xhci-intr v1
+vmstate_load_state xhci-intr v1
+vmstate_load_state xhci-intr v1
+vmstate_load_state xhci-intr v1
+vmstate_load_state xhci-intr v1
+vmstate_load_state xhci-intr v1
+vmstate_load_state xhci-intr v1
+vmstate_load_state xhci-intr v1
+vmstate_load_state xhci-intr v1
+vmstate_load_state xhci-intr v1
+vmstate_load_state xhci-intr v1
+vmstate_load_state xhci-intr v1
+vmstate_load_state xhci-ring v1
+vmstate_load 0000:00:05.0/1/usb-host, usb-host
+vmstate_load_state usb-host v1
+vmstate_load_state USBDevice v1
+vmstate_load acpi_build, acpi_build
+vmstate_load_state acpi_build v1
+vmstate_load globalstate, globalstate
+vmstate_load_state globalstate v1
+migrate_set_state new state completed
+usb_port_detach bus 0, port 1
+usb_xhci_port_link port 5, pls 5
+usb_host_open_started dev 2:3
+usb_host_parse_config dev 2:3, value 1, active 1
+usb_host_parse_interface dev 2:3, num 0, alt 0, active 1
+usb_host_parse_endpoint dev 2:3, ep 1, in, int, active 1
+usb_port_attach bus 0, port 1, devspeed full+high, portspeed full+high+super
+usb_xhci_port_link port 5, pls 7
+usb_host_open_success dev 2:3
+usb_xhci_port_reset port 5, warm 0
+usb_host_reset dev 2:3
+usb_xhci_port_link port 5, pls 0
+usb_host_req_control dev 2:3, packet 0x7337301bbfe8, req 0x8006, value 256, index 0
+usb_host_req_complete dev 2:3, packet 0x7337301bbfe8, status 0, length 18
+usb_xhci_port_reset port 5, warm 0
+usb_xhci_port_link port 5, pls 0
+usb_host_req_control dev 2:3, packet 0x73374fb3fd70, req 0x5, value 1, index 0
+usb_host_set_address dev 2:3, address 1
+usb_host_req_emulated dev 2:3, packet 0x73374fb3fd70, status 0
+usb_host_req_control dev 2:3, packet 0x7337301e4a98, req 0x8006, value 256, index 0
+usb_host_req_complete dev 2:3, packet 0x7337301e4a98, status 0, length 18
+usb_host_req_control dev 2:3, packet 0x7337301e6d68, req 0x8006, value 512, index 0
+usb_host_remote_wakeup_removed dev 2:3
+usb_host_req_complete dev 2:3, packet 0x7337301e6d68, status 0, length 9
+usb_host_req_control dev 2:3, packet 0x7337301e6598, req 0x8006, value 512, index 0
+usb_host_remote_wakeup_removed dev 2:3
+usb_host_req_complete dev 2:3, packet 0x7337301e6598, status 0, length 34
+usb_host_req_control dev 2:3, packet 0x7337301e8fb8, req 0x8006, value 768, index 0
+usb_host_req_complete dev 2:3, packet 0x7337301e8fb8, status 0, length 4
+usb_host_req_control dev 2:3, packet 0x7337301e8fb8, req 0x8006, value 772, index 1033
+usb_host_req_complete dev 2:3, packet 0x7337301e8fb8, status 0, length 36
+usb_host_req_control dev 2:3, packet 0x7337301e9898, req 0x8006, value 769, index 1033
+usb_host_req_complete dev 2:3, packet 0x7337301e9898, status 0, length 10
+usb_host_req_control dev 2:3, packet 0x7337301e98c8, req 0x8006, value 779, index 1033
+usb_host_req_complete dev 2:3, packet 0x7337301e98c8, status 0, length 32
+usb_host_req_control dev 2:3, packet 0x7337301fe2e8, req 0x9, value 1, index 0
+usb_host_set_config dev 2:3, config 1
+usb_host_claim_interface dev 2:3, config 1, if 0
+usb_host_parse_config dev 2:3, value 1, active 1
+usb_host_parse_interface dev 2:3, num 0, alt 0, active 1
+usb_host_parse_endpoint dev 2:3, ep 1, in, int, active 1
+usb_host_req_emulated dev 2:3, packet 0x7337301fe2e8, status 0
+usb_host_req_control dev 2:3, packet 0x7337301fe2e8, req 0x8006, value 776, index 1033
+usb_host_req_complete dev 2:3, packet 0x7337301fe2e8, status 0, length 26
+usb_host_req_control dev 2:3, packet 0x733730201e38, req 0x8006, value 779, index 1033
+usb_host_req_complete dev 2:3, packet 0x733730201e38, status 0, length 32
+usb_host_req_control dev 2:3, packet 0x733730203208, req 0x210a, value 0, index 0
+usb_host_req_complete dev 2:3, packet 0x733730203208, status 0, length 0
+usb_host_req_control dev 2:3, packet 0x733730203188, req 0x8106, value 8704, index 0
+usb_host_req_complete dev 2:3, packet 0x733730203188, status 0, length 63
+usb_host_req_control dev 2:3, packet 0x73373020e028, req 0x2109, value 512, index 0
+usb_host_req_complete dev 2:3, packet 0x73373020e028, status 0, length 1
+usb_host_req_data dev 2:3, packet 0x733730213cc8, in 1, ep 1, size 8
+usb_host_req_complete dev 2:3, packet 0x733730213cc8, status -1, length 0
+usb_host_release_interface dev 2:3, if 0
+usb_host_attach_kernel dev 2:3, if 0
+usb_host_attach_kernel dev 2:3, if 1
+usb_host_attach_kernel dev 2:3, if 2
+usb_host_attach_kernel dev 2:3, if 3
+usb_host_attach_kernel dev 2:3, if 4
+usb_host_attach_kernel dev 2:3, if 5
+usb_host_attach_kernel dev 2:3, if 6
+usb_host_attach_kernel dev 2:3, if 7
+usb_host_attach_kernel dev 2:3, if 8
+usb_host_attach_kernel dev 2:3, if 9
+usb_host_attach_kernel dev 2:3, if 10
+usb_host_attach_kernel dev 2:3, if 11
+usb_host_attach_kernel dev 2:3, if 12
+usb_host_attach_kernel dev 2:3, if 13
+usb_host_attach_kernel dev 2:3, if 14
+usb_host_attach_kernel dev 2:3, if 15
+
+=== QEMU diagnostics ===
+
+=== Guest kernel and USB observations ===
+[   16.437133] usb 1-1: USB disconnect, device number 2
+INTEGRATION_USB kind=hid boot=4c82b14f-0d35-4af0-abf8-5fc1dd231947 seq=3 state=absent
+INTEGRATION_USB kind=hid boot=4c82b14f-0d35-4af0-abf8-5fc1dd231947 seq=4 state=absent
+[   20.793234] usb 1-1: new high-speed USB device number 3 using xhci_hcd
+[   20.955106] usb 1-1: New USB device found, idVendor=0627, idProduct=0001, bcdDevice= 0.00
+[   20.957022] usb 1-1: New USB device strings: Mfr=1, Product=4, SerialNumber=11
+[   20.959058] usb 1-1: Product: QEMU USB Keyboard
+[   20.960093] usb 1-1: Manufacturer: QEMU
+[   20.960888] usb 1-1: SerialNumber: integration-hid
+[   21.040168] input: QEMU QEMU USB Keyboard as /devices/pci0000:00/0000:00:05.0/usb1/1-1/1-1:1.0/0003:0627:0001.0002/input/input1
+[   21.109853] hid-generic 0003:0627:0001.0002: input,hidraw0: USB HID v1.11 Keyboard [QEMU QEMU USB Keyboard] on usb-0000:00:05.0-1/input0
+INTEGRATION_USB kind=hid boot=4c82b14f-0d35-4af0-abf8-5fc1dd231947 seq=5 state=absent
+INTEGRATION_USB kind=hid boot=4c82b14f-0d35-4af0-abf8-5fc1dd231947 seq=6 state=present devnum=3 config=1
+INTEGRATION_FUNCTION kind=hid boot=4c82b14f-0d35-4af0-abf8-5fc1dd231947 seq=6 status=ready node=event0
+INTEGRATION_USB kind=hid boot=4c82b14f-0d35-4af0-abf8-5fc1dd231947 seq=7 state=present devnum=3 config=1
+INTEGRATION_FUNCTION kind=hid boot=4c82b14f-0d35-4af0-abf8-5fc1dd231947 seq=7 status=ready node=event0
+INTEGRATION_USB kind=hid boot=4c82b14f-0d35-4af0-abf8-5fc1dd231947 seq=8 state=present devnum=3 config=1
+INTEGRATION_FUNCTION kind=hid boot=4c82b14f-0d35-4af0-abf8-5fc1dd231947 seq=8 status=ready node=event0

@@ -1,0 +1,9 @@
+Result: PASS
+Device: block (usb-storage)
+Passthrough: usb-host / libusb, backed by the outer VM's emulated USB device
+Reconnect: simulated on outer host; destination usb-host rescans automatically
+VM migration: PASS
+Guest USB disconnect observation: observed
+New USB device number observation: observed
+Device function: ready on source and destination
+Read-only storage payload: verified on source and destination

@@ -5,6 +5,7 @@ Device migration experiments on NixOS, with source revisions and build environme
 ## Experiments
 
 - [Same-host QEMU migration with a physical USB device](experiments/qemu-physical-device/README.md)
+- [QEMU same-host migration (NixOS integration test)](experiments/qemu-same-host-migration/README.md)
 
 See each experiment's README for its environment, usage, permissions, and results.
 
@@ -13,3 +14,7 @@ See each experiment's README for its environment, usage, permissions, and result
 - `experiments/`: Test files, documentation, and results for each experiment.
 - `source/`: Git submodules pinned to specific project revisions.
 - `flake.nix` / `flake.lock`: Nix build entry points and dependency locks.
+- `nix/testutils.nix`: Shared QEMU integration-test environment.
+
+All experiments share the root flake. Integration tests reuse `nix/testutils.nix`
+and keep their scenarios in each experiment's `test.nix`.
