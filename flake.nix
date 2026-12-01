@@ -93,11 +93,21 @@
         ipsecSource = spdk-ipsec-mb-v26-09;
         isalSource = spdk-isal-v26-09;
       };
+      cprTransfer = import ./experiments/qemu-cpr-transfer {
+        inherit pkgs testutils;
+        qemuBase = experiment.qemu;
+        qemuSource = qemu-vfio-user;
+        spdkSource = spdk-vfio-user-v26-09;
+        libvfioUserSource = spdk-libvfio-user-v26-09;
+        ipsecSource = spdk-ipsec-mb-v26-09;
+        isalSource = spdk-isal-v26-09;
+      };
     in
     {
       packages.${system} =
         sameHostMigration.packages
         // vfioUserMigration.packages
+        // cprTransfer.packages
         // {
           qemu-physical-device = experiment.runner;
           qemu-physical-device-qemu = experiment.qemu;
@@ -108,6 +118,7 @@
       apps.${system} =
         sameHostMigration.apps
         // vfioUserMigration.apps
+        // cprTransfer.apps
         // {
           qemu-physical-device = {
             type = "app";
@@ -124,6 +135,7 @@
       checks.${system} =
         sameHostMigration.checks
         // vfioUserMigration.checks
+        // cprTransfer.checks
         // {
           runner =
             pkgs.runCommand "migration-runner-tests"

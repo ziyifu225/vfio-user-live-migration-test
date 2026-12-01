@@ -1,0 +1,8 @@
+Result: FAIL
+VM migration: PASS
+Destination NVMe reads: NOT CONFIRMED
+CPR guest RAM fd: PASS
+Destination NVMe IRQ registration: FAIL
+Destination NVMe IRQ delivery: NOT CONFIRMED
+Destination IRQ/I/O health: FAIL
+Failure: Destination NVMe MSI-X vector 1 has no live eventfd binding shared with QEMU
