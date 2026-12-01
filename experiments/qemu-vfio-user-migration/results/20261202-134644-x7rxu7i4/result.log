@@ -1,0 +1,4 @@
+Result: FAIL
+VM migration: NOT COMPLETED
+Destination NVMe reads: NOT CONFIRMED
+Failure: {'status': 'failed', 'error-desc': 'ram_save_setup failed: Invalid argument'}

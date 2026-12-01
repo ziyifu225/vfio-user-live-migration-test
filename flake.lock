@@ -84,13 +84,157 @@
         "type": "github"
       }
     },
+    "qemu-vfio-user": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795621998,
+        "narHash": "sha256-yXgPu19c8LxZHEPVju6eZ+/ltMsf6eo/wYJi0Isf4+k=",
+        "owner": "ziyifu225",
+        "repo": "qemu",
+        "rev": "bfc357efe8cbe80947f1a2ef850db95dde325493",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ziyifu225",
+        "repo": "qemu",
+        "rev": "bfc357efe8cbe80947f1a2ef850db95dde325493",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "nixpkgs": "nixpkgs",
         "qemu-keycodemapdb": "qemu-keycodemapdb",
         "qemu-softfloat": "qemu-softfloat",
         "qemu-testfloat": "qemu-testfloat",
-        "qemu-usb-11-1-3": "qemu-usb-11-1-3"
+        "qemu-usb-11-1-3": "qemu-usb-11-1-3",
+        "qemu-vfio-user": "qemu-vfio-user",
+        "spdk-ipsec-mb": "spdk-ipsec-mb",
+        "spdk-ipsec-mb-v26-09": "spdk-ipsec-mb-v26-09",
+        "spdk-isal-v26-09": "spdk-isal-v26-09",
+        "spdk-libvfio-user": "spdk-libvfio-user",
+        "spdk-libvfio-user-v26-09": "spdk-libvfio-user-v26-09",
+        "spdk-vfio-user": "spdk-vfio-user",
+        "spdk-vfio-user-v26-09": "spdk-vfio-user-v26-09"
+      }
+    },
+    "spdk-ipsec-mb": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1792683546,
+        "narHash": "sha256-qF6HGEyJv3G4Lw1l6M5hovBTcFSPDvzAaf17EHIDBNQ=",
+        "owner": "intel",
+        "repo": "intel-ipsec-mb",
+        "rev": "1ef14617d9415ac79d261c06b7ec98143e43ad42",
+        "type": "github"
+      },
+      "original": {
+        "owner": "intel",
+        "repo": "intel-ipsec-mb",
+        "rev": "1ef14617d9415ac79d261c06b7ec98143e43ad42",
+        "type": "github"
+      }
+    },
+    "spdk-ipsec-mb-v26-09": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1702973928,
+        "narHash": "sha256-ho4UBa/Gg+nsJOjg33UIZ/DJQSpSd7jYNZRvhN9kj2g=",
+        "owner": "intel",
+        "repo": "intel-ipsec-mb",
+        "rev": "935a3802883249ba3b12e566833994af7991e808",
+        "type": "github"
+      },
+      "original": {
+        "owner": "intel",
+        "repo": "intel-ipsec-mb",
+        "rev": "935a3802883249ba3b12e566833994af7991e808",
+        "type": "github"
+      }
+    },
+    "spdk-isal-v26-09": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1782888633,
+        "narHash": "sha256-JizQXhfDCL8aWEv52TBuXw06HA/8t7Ram/q9vSp5/DI=",
+        "owner": "intel",
+        "repo": "isa-l",
+        "rev": "7c3479e0a9dac17f448603ec1ad64c7c625f530c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "intel",
+        "repo": "isa-l",
+        "rev": "7c3479e0a9dac17f448603ec1ad64c7c625f530c",
+        "type": "github"
+      }
+    },
+    "spdk-libvfio-user": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1784807269,
+        "narHash": "sha256-yYejoFGaFIE59OsKvEx/gh3Co+TGvuQU2PerTUz5bvs=",
+        "owner": "nutanix",
+        "repo": "libvfio-user",
+        "rev": "37491ed9af828fc161238dacd82e83ea35a09f87",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nutanix",
+        "repo": "libvfio-user",
+        "rev": "37491ed9af828fc161238dacd82e83ea35a09f87",
+        "type": "github"
+      }
+    },
+    "spdk-libvfio-user-v26-09": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1756907656,
+        "narHash": "sha256-loEPTwn5DPCLDrlvpbQ1ogcBpfIKfWNcGx3DgPfbgyQ=",
+        "owner": "nutanix",
+        "repo": "libvfio-user",
+        "rev": "f922ada35b3ef47407687d19c63db1ea19c96550",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nutanix",
+        "repo": "libvfio-user",
+        "rev": "f922ada35b3ef47407687d19c63db1ea19c96550",
+        "type": "github"
+      }
+    },
+    "spdk-vfio-user": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795614079,
+        "narHash": "sha256-M5kVToMg8h79rVchWOflWCpP7+MKnV3rrHasfIdvlM8=",
+        "owner": "ziyifu225",
+        "repo": "spdk",
+        "rev": "de53b8890817ffd46abfa9babfc8f882b7b4ccd5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ziyifu225",
+        "repo": "spdk",
+        "rev": "de53b8890817ffd46abfa9babfc8f882b7b4ccd5",
+        "type": "github"
+      }
+    },
+    "spdk-vfio-user-v26-09": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796211828,
+        "narHash": "sha256-JRrFTJRbx4O+nuw/klxYSxZRxCgmt4Fw7zsdwvb5W50=",
+        "owner": "ziyifu225",
+        "repo": "spdk",
+        "rev": "b3a035839dec7d9f8d4452cc8d8076d92e3fc8c4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ziyifu225",
+        "repo": "spdk",
+        "rev": "b3a035839dec7d9f8d4452cc8d8076d92e3fc8c4",
+        "type": "github"
       }
     }
   },

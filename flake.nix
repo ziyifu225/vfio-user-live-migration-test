@@ -7,6 +7,38 @@
       url = "github:ziyifu225/qemu/005c61c0ef6f6ae615283440b4bb7be51b2c6ddd";
       flake = false;
     };
+    qemu-vfio-user = {
+      url = "github:ziyifu225/qemu/bfc357efe8cbe80947f1a2ef850db95dde325493";
+      flake = false;
+    };
+    spdk-vfio-user = {
+      url = "github:ziyifu225/spdk/de53b8890817ffd46abfa9babfc8f882b7b4ccd5";
+      flake = false;
+    };
+    spdk-vfio-user-v26-09 = {
+      url = "github:ziyifu225/spdk/b3a035839dec7d9f8d4452cc8d8076d92e3fc8c4";
+      flake = false;
+    };
+    spdk-libvfio-user = {
+      url = "github:nutanix/libvfio-user/37491ed9af828fc161238dacd82e83ea35a09f87";
+      flake = false;
+    };
+    spdk-ipsec-mb = {
+      url = "github:intel/intel-ipsec-mb/1ef14617d9415ac79d261c06b7ec98143e43ad42";
+      flake = false;
+    };
+    spdk-libvfio-user-v26-09 = {
+      url = "github:nutanix/libvfio-user/f922ada35b3ef47407687d19c63db1ea19c96550";
+      flake = false;
+    };
+    spdk-ipsec-mb-v26-09 = {
+      url = "github:intel/intel-ipsec-mb/935a3802883249ba3b12e566833994af7991e808";
+      flake = false;
+    };
+    spdk-isal-v26-09 = {
+      url = "github:intel/isa-l/7c3479e0a9dac17f448603ec1ad64c7c625f530c";
+      flake = false;
+    };
     qemu-keycodemapdb = {
       url = "github:qemu/keycodemapdb/f5772a62ec52591ff6870b7e8ef32482371f22c6";
       flake = false;
@@ -26,6 +58,14 @@
       self,
       nixpkgs,
       qemu-usb-11-1-3,
+      qemu-vfio-user,
+      spdk-vfio-user,
+      spdk-vfio-user-v26-09,
+      spdk-libvfio-user,
+      spdk-ipsec-mb,
+      spdk-libvfio-user-v26-09,
+      spdk-ipsec-mb-v26-09,
+      spdk-isal-v26-09,
       qemu-keycodemapdb,
       qemu-softfloat,
       qemu-testfloat,
@@ -44,42 +84,60 @@
         inherit pkgs testutils;
         qemu = experiment.qemu;
       };
+      vfioUserMigration = import ./experiments/qemu-vfio-user-migration {
+        inherit pkgs testutils;
+        qemuBase = experiment.qemu;
+        qemuSource = qemu-vfio-user;
+        spdkSource = spdk-vfio-user-v26-09;
+        libvfioUserSource = spdk-libvfio-user-v26-09;
+        ipsecSource = spdk-ipsec-mb-v26-09;
+        isalSource = spdk-isal-v26-09;
+      };
     in
     {
-      packages.${system} = sameHostMigration.packages // {
-        qemu-physical-device = experiment.runner;
-        qemu-physical-device-qemu = experiment.qemu;
-        qemu-physical-device-guest = experiment.guest;
-        qemu-physical-device-test = experiment.hardwareTest;
-        default = experiment.hardwareTest;
-      };
-      apps.${system} = sameHostMigration.apps // {
-        qemu-physical-device = {
-          type = "app";
-          program = "${experiment.runner}/bin/qemu-physical-device";
-          meta.description = "Same-host physical USB migration with pinned QEMU";
+      packages.${system} =
+        sameHostMigration.packages
+        // vfioUserMigration.packages
+        // {
+          qemu-physical-device = experiment.runner;
+          qemu-physical-device-qemu = experiment.qemu;
+          qemu-physical-device-guest = experiment.guest;
+          qemu-physical-device-test = experiment.hardwareTest;
+          default = experiment.hardwareTest;
         };
-        qemu-physical-device-test = {
-          type = "app";
-          program = "${experiment.hardwareTest}/bin/qemu-physical-device-test";
-          meta.description = "Run the same-host integration test with a required real USB device";
+      apps.${system} =
+        sameHostMigration.apps
+        // vfioUserMigration.apps
+        // {
+          qemu-physical-device = {
+            type = "app";
+            program = "${experiment.runner}/bin/qemu-physical-device";
+            meta.description = "Same-host physical USB migration with pinned QEMU";
+          };
+          qemu-physical-device-test = {
+            type = "app";
+            program = "${experiment.hardwareTest}/bin/qemu-physical-device-test";
+            meta.description = "Run the same-host integration test with a required real USB device";
+          };
+          default = self.apps.${system}.qemu-physical-device-test;
         };
-        default = self.apps.${system}.qemu-physical-device-test;
-      };
-      checks.${system} = sameHostMigration.checks // {
-        runner =
-          pkgs.runCommand "migration-runner-tests"
-            {
-              nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.pytest ])) ];
-            }
-            ''
-              cp -r ${./experiments/qemu-physical-device} ./experiment
-              chmod -R u+w ./experiment
-              cd experiment
-              python -m unittest discover -s tests -v
-              touch "$out"
-            '';
-      };
+      checks.${system} =
+        sameHostMigration.checks
+        // vfioUserMigration.checks
+        // {
+          runner =
+            pkgs.runCommand "migration-runner-tests"
+              {
+                nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.pytest ])) ];
+              }
+              ''
+                cp -r ${./experiments/qemu-physical-device} ./experiment
+                chmod -R u+w ./experiment
+                cd experiment
+                python -m unittest discover -s tests -v
+                touch "$out"
+              '';
+        };
       devShells.${system}.default = pkgs.mkShell {
         packages = [
           (pkgs.python3.withPackages (ps: [ ps.pytest ]))
