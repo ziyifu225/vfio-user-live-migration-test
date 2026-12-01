@@ -1,0 +1,6 @@
+Result: FAIL
+VM migration: NOT COMPLETED
+Full independent namespace transfer: NOT CONFIRMED
+Source QEMU and SPDK exited: NOT CONFIRMED
+Destination NVMe reads: NOT CONFIRMED
+Failure: Source migration failed: ram_save_setup failed: Invalid argument

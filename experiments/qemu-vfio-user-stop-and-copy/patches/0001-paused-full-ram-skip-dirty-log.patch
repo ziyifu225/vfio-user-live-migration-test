@@ -1,0 +1,181 @@
+Subject: [PATCH] migration: add experimental paused full-RAM transfer
+
+Opt in with x-stop-and-copy while retaining mode=normal. Require a paused
+source and stopped VFIO DMA, retain the all-pages RAM bitmap, and skip
+GLOBAL_DIRTY_MIGRATION startup, sync and shutdown as a matched set. Reject
+incompatible modes and prevent QMP cont while the transfer is active.
+No RAM descriptors are handed to the destination; the normal migration
+stream still carries every RAM page (including zero-page encoding).
+
+This is scoped to the dedicated experiment build and defaults to off.
+
+--- a/qapi/migration.json
++++ b/qapi/migration.json
+@@ -525,9 +525,14 @@
+ #     each RAM page.  Requires a migration URI that supports seeking,
+ #     such as a file.  (since 9.0)
+ #
++# @x-stop-and-copy: Full RAM copy without migration dirty logging.
++#     Requires normal mode, an already paused source,
++#     and quiesced device DMA.
++#
+ # Features:
+ #
+-# @unstable: Members @x-colo and @x-ignore-shared are experimental.
++# @unstable: Members @x-colo, @x-ignore-shared
++#     and @x-stop-and-copy are experimental.
+ #
+ # Since: 1.2
+ ##
+@@ -541,7 +546,8 @@
+            { 'name': 'x-ignore-shared', 'features': [ 'unstable' ] },
+            'validate-uuid', 'background-snapshot',
+            'zero-copy-send', 'postcopy-preempt', 'switchover-ack',
+-           'dirty-limit', 'mapped-ram'] }
++           'dirty-limit', 'mapped-ram',
++           { 'name': 'x-stop-and-copy', 'features': [ 'unstable' ] }] }
+ 
+ ##
+ # @MigrationCapabilityStatus:
+--- a/include/migration/client-options.h
++++ b/include/migration/client-options.h
+@@ -17,6 +17,7 @@
+ 
+ /* capabilities */
+ 
++bool migrate_stop_and_copy(void);
+ bool migrate_background_snapshot(void);
+ bool migrate_dirty_limit(void);
+ bool migrate_postcopy_ram(void);
+--- a/migration/options.c
++++ b/migration/options.c
+@@ -308,6 +308,13 @@
+     return s->send_switchover_start;
+ }
+ 
++bool migrate_stop_and_copy(void)
++{
++    MigrationState *s = migrate_get_current();
++
++    return s->capabilities[MIGRATION_CAPABILITY_X_STOP_AND_COPY];
++}
++
+ bool migrate_background_snapshot(void)
+ {
+     MigrationState *s = migrate_get_current();
+--- a/migration/migration.c
++++ b/migration/migration.c
+@@ -1955,6 +1955,19 @@
+ /* Returns true if continue to migrate, or false if error detected */
+ static bool migrate_prepare(MigrationState *s, bool resume, Error **errp)
+ {
++    if (migrate_stop_and_copy()) {
++        if (resume || migrate_mode() != MIG_MODE_NORMAL ||
++            migrate_postcopy() || migrate_background_snapshot() || migrate_colo() ||
++            migrate_ignore_shared() || migrate_mapped_ram()) {
++            error_setg(errp, "x-stop-and-copy requires normal full-RAM migration");
++            return false;
++        }
++        if (!runstate_check(RUN_STATE_PAUSED)) {
++            error_setg(errp, "x-stop-and-copy requires a paused source VM");
++            return false;
++        }
++    }
++
+     if (resume) {
+         if (s->state != MIGRATION_STATUS_POSTCOPY_PAUSED) {
+             error_setg(errp, "Cannot resume if there is no "
+@@ -3373,6 +3373,14 @@
+     MigPendingData pending = { };
+     bool complete_ready;
+ 
++    /* The source and its DMA are already stopped; copy all RAM in final save.
++     * Do not gate this experiment on an estimated device pending-data size.
++     */
++    if (migrate_stop_and_copy()) {
++        migration_completion(s);
++        return MIG_ITERATE_BREAK;
++    }
++
+     /* Fast path - get the estimated amount of pending data */
+     qemu_savevm_query_pending_iter(s, &pending, false);
+ 
+--- a/migration/ram.c
++++ b/migration/ram.c
+@@ -1176,6 +1176,11 @@
+     Error *local_err = NULL;
+     assert(ram_state);
+ 
++    /* No RAM writers remain in this experiment's stopped-source transfer. */
++    if (migrate_stop_and_copy()) {
++        return;
++    }
++
+     /*
+      * The current notifier usage is just an optimization to migration, so we
+      * don't stop the normal migration process in the error case.
+@@ -2456,8 +2461,8 @@
+ {
+     RAMState **rsp = opaque;
+ 
+-    /* We don't use dirty log with background snapshots */
+-    if (!migrate_background_snapshot()) {
++    /* Match the logging startup decision for the stopped-source experiment. */
++    if (!migrate_background_snapshot() && !migrate_stop_and_copy()) {
+         /* caller have hold BQL or is in a bh, so there is
+          * no writing race against the migration bitmap
+          */
+@@ -2872,8 +2877,11 @@
+ 
+     WITH_RCU_READ_LOCK_GUARD() {
+         ram_list_init_bitmaps();
+-        /* We don't use dirty log with background snapshots */
+-        if (!migrate_background_snapshot()) {
++        /* Keep the initial all-pages bitmap: copy RAM, do not reuse it. */
++        if (migrate_stop_and_copy()) {
++            trace_ram_stop_and_copy_setup(rs->migration_dirty_pages);
++        }
++        if (!migrate_background_snapshot() && !migrate_stop_and_copy()) {
+             ret = memory_global_dirty_log_start(GLOBAL_DIRTY_MIGRATION, errp);
+             if (!ret) {
+                 goto out_unlock;
+--- a/migration/trace-events
++++ b/migration/trace-events
+@@ -107,6 +107,7 @@
+ ram_postcopy_send_discard_bitmap(void) ""
+ ram_save_page(const char *rbname, uint64_t offset, void *host) "%s: offset: 0x%" PRIx64 " host: %p"
+ ram_save_queue_pages(const char *rbname, size_t start, size_t len) "%s: start: 0x%zx len: 0x%zx"
++ram_stop_and_copy_setup(uint64_t pages) "full RAM copy, pages=%" PRIu64
+ ram_save_complete(uint64_t dirty_pages, int done) "dirty=%" PRIu64 ", done=%d"
+ ram_dirty_bitmap_request(char *str) "%s"
+ ram_dirty_bitmap_reload_begin(char *str) "%s"
+--- a/hw/vfio/migration.c
++++ b/hw/vfio/migration.c
+@@ -573,6 +573,13 @@
+     VFIOMigration *migration = vbasedev->migration;
+     int ret;
+ 
++    if (migrate_stop_and_copy() &&
++        migration->device_state != VFIO_DEVICE_STATE_STOP) {
++        error_setg(errp, "%s: x-stop-and-copy requires stopped device DMA",
++                   vbasedev->name);
++        return -EINVAL;
++    }
++
+     if (!vfio_multifd_setup(vbasedev, false, errp)) {
+         return -EINVAL;
+     }
+--- a/monitor/qmp-cmds.c
++++ b/monitor/qmp-cmds.c
+@@ -69,6 +69,11 @@
+     BlockJob *job;
+     Error *local_err = NULL;
+ 
++    if (migrate_stop_and_copy() && migration_is_running()) {
++        error_setg(errp, "Cannot resume during x-stop-and-copy migration");
++        return;
++    }
++
+     /* if there is a dump in background, we should wait until the dump
+      * finished */
+     if (qemu_system_dump_in_progress()) {

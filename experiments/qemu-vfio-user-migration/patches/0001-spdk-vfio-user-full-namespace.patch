@@ -1,0 +1,415 @@
+Subject: [PATCH] vfio-user: transfer the complete AIO namespace with device state
+
+Experiment-local migration format version 1 appends all namespace bytes to
+controller/queue state. Both peers retain independent AIO files. The source
+exports its quiesced single namespace; the destination validates geometry,
+restores all bytes and synchronizes its file before enabling the controller.
+
+Add optional quiesced whole-bdev snapshot hooks, implemented for AIO regular
+files. Reject unsupported backends, metadata, namespace counts and malformed
+geometry instead of omitting storage data. All content uses MIG_DATA_READ/WRITE.
+
+--- a/include/spdk/bdev.h
++++ b/include/spdk/bdev.h
+@@ -820,6 +820,14 @@
+ int spdk_bdev_dump_info_json(struct spdk_bdev *bdev, struct spdk_json_write_ctx *w);
+ 
+ /**
++ * Experimental synchronous whole-bdev migration snapshots.
++ * All I/O users must be quiesced by the caller. The buffer must cover the
++ * complete bdev data area. Return zero or a negated errno (including ENOTSUP).
++ */
++int spdk_bdev_migration_read(struct spdk_bdev *bdev, void *buf, uint64_t len);
++int spdk_bdev_migration_write(struct spdk_bdev *bdev, const void *buf, uint64_t len);
++
++/**
+  * Get block device name.
+  *
+  * \param bdev Block device to query.
+--- a/include/spdk/bdev_module.h
++++ b/include/spdk/bdev_module.h
+@@ -372,6 +372,10 @@
+ 
+ 	/** Check if bdev can handle spdk_accel_sequence to handle I/O of specific type. */
+ 	bool (*accel_sequence_supported)(void *ctx, enum spdk_bdev_io_type type);
++
++	/** Optional synchronous full-data snapshot hooks; caller quiesces all I/O. */
++	int (*migration_read)(void *ctx, void *buf, uint64_t len);
++	int (*migration_write)(void *ctx, const void *buf, uint64_t len);
+ };
+ 
+ /** bdev I/O completion status */
+--- a/lib/bdev/bdev.c
++++ b/lib/bdev/bdev.c
+@@ -4211,6 +4211,39 @@
+ spdk_bdev_desc_hide_metadata(struct spdk_bdev_desc *desc)
+ {
+ 	return desc->opts.hide_metadata;
++}
++
++static bool
++bdev_migration_buffer_valid(struct spdk_bdev *bdev, const void *buf, uint64_t len)
++{
++	return bdev != NULL && buf != NULL && bdev->blocklen != 0 &&
++	       bdev->blockcnt <= UINT64_MAX / bdev->blocklen &&
++	       len == bdev->blockcnt * bdev->blocklen && len != 0 &&
++	       spdk_bdev_get_md_size(bdev) == 0;
++}
++
++int
++spdk_bdev_migration_read(struct spdk_bdev *bdev, void *buf, uint64_t len)
++{
++	if (!bdev_migration_buffer_valid(bdev, buf, len)) {
++		return -EINVAL;
++	}
++	if (bdev->fn_table->migration_read == NULL) {
++		return -ENOTSUP;
++	}
++	return bdev->fn_table->migration_read(bdev->ctxt, buf, len);
++}
++
++int
++spdk_bdev_migration_write(struct spdk_bdev *bdev, const void *buf, uint64_t len)
++{
++	if (!bdev_migration_buffer_valid(bdev, buf, len)) {
++		return -EINVAL;
++	}
++	if (bdev->fn_table->migration_write == NULL) {
++		return -ENOTSUP;
++	}
++	return bdev->fn_table->migration_write(bdev->ctxt, buf, len);
+ }
+ 
+ int
+--- a/lib/bdev/spdk_bdev.map
++++ b/lib/bdev/spdk_bdev.map
+@@ -28,6 +28,8 @@
+ 	spdk_bdev_set_timeout;
+ 	spdk_bdev_io_type_supported;
+ 	spdk_bdev_dump_info_json;
++	spdk_bdev_migration_read;
++	spdk_bdev_migration_write;
+ 	spdk_bdev_get_name;
+ 	spdk_bdev_get_product_name;
+ 	spdk_bdev_get_block_size;
+--- a/module/bdev/aio/bdev_aio.c
++++ b/module/bdev/aio/bdev_aio.c
+@@ -913,6 +913,69 @@
+ 	spdk_json_write_object_end(w);
+ }
+ 
++/* The caller has stopped all I/O. Use buffered fds for the heap snapshot. */
++static int
++aio_migration_io(struct file_disk *disk, void *buf, uint64_t len, bool restore)
++{
++	struct stat st;
++	uint64_t offset = 0;
++	ssize_t done;
++	size_t count;
++	int fd, rc = 0;
++
++	if (len > INT64_MAX || (restore && disk->readonly)) {
++		return -EINVAL;
++	}
++	fd = open(disk->filename, (restore ? O_RDWR : O_RDONLY) | O_CLOEXEC);
++	if (fd < 0) {
++		return -errno;
++	}
++	if (fstat(fd, &st) < 0) {
++		rc = -errno;
++		goto out;
++	}
++	if (!S_ISREG(st.st_mode) || st.st_size < 0 || (uint64_t)st.st_size != len) {
++		rc = -EINVAL;
++		goto out;
++	}
++	while (offset < len) {
++		count = spdk_min(len - offset, 1024 * 1024);
++		if (restore) {
++			done = pwrite(fd, (uint8_t *)buf + offset, count, offset);
++		} else {
++			done = pread(fd, (uint8_t *)buf + offset, count, offset);
++		}
++		if (done < 0 && errno == EINTR) {
++			continue;
++		}
++		if (done <= 0) {
++			rc = done < 0 ? -errno : -EIO;
++			goto out;
++		}
++		offset += done;
++	}
++	if (restore && fdatasync(fd) < 0) {
++		rc = -errno;
++	}
++out:
++	if (close(fd) < 0 && rc == 0) {
++		rc = -errno;
++	}
++	return rc;
++}
++
++static int
++bdev_aio_migration_read(void *ctx, void *buf, uint64_t len)
++{
++	return aio_migration_io(ctx, buf, len, false);
++}
++
++static int
++bdev_aio_migration_write(void *ctx, const void *buf, uint64_t len)
++{
++	return aio_migration_io(ctx, (void *)buf, len, true);
++}
++
+ static const struct spdk_bdev_fn_table aio_fn_table = {
+ 	.destruct		= bdev_aio_destruct,
+ 	.submit_request		= bdev_aio_submit_request,
+@@ -920,6 +983,8 @@
+ 	.get_io_channel		= bdev_aio_get_io_channel,
+ 	.dump_info_json		= bdev_aio_dump_info_json,
+ 	.write_config_json	= bdev_aio_write_json_config,
++	.migration_read		= bdev_aio_migration_read,
++	.migration_write	= bdev_aio_migration_write,
+ };
+ 
+ static void
+--- a/lib/nvmf/vfio_user.c
++++ b/lib/nvmf/vfio_user.c
+@@ -3319,6 +3319,7 @@
+  * space without changing the offsets of subsequent sections.
+  */
+ #define VFIO_USER_NVME_MIGR_MAGIC	0xAFEDBC23
++#define VFIO_USER_NVME_MIGR_VERSION 1
+ 
+ struct nvme_migr_sq_state {
+ 	uint16_t	sqid;
+@@ -3378,7 +3379,11 @@
+ 	uint64_t	eventidx_buffer;
+ 
+ 	/* Reserved space for future header fields; must remain last. */
+-	uint8_t		unused[3872];
++	uint64_t		namespace_offset;
++	uint64_t		namespace_len;
++	uint32_t		namespace_block_size;
++	uint32_t		namespace_nsid;
++	uint8_t		unused[3848];
+ };
+ SPDK_STATIC_ASSERT(sizeof(struct vfio_user_nvme_migr_header) == 0x1000,
+ 		   "Incorrect size");
+@@ -3398,12 +3403,50 @@
+ };
+ 
+ static size_t
+-vfio_user_migr_data_len(void)
++vfio_user_migr_metadata_len(void)
+ {
+ 	return SPDK_ALIGN_CEIL(sizeof(struct vfio_user_nvme_migr_state), 0x1000);
+ }
+ 
+-static void
++/* This experiment migrates its complete single namespace, including all LBAs. */
++static struct spdk_nvmf_ns *
++vfio_user_migr_namespace(struct nvmf_vfio_user_ctrlr *vu_ctrlr)
++{
++	struct spdk_nvmf_subsystem *subsystem = vu_ctrlr->endpoint->subsystem;
++	struct spdk_nvmf_ns *ns = spdk_nvmf_subsystem_get_first_ns(subsystem);
++
++	if (ns == NULL || spdk_nvmf_subsystem_get_next_ns(subsystem, ns) != NULL) {
++		return NULL;
++	}
++	return ns;
++}
++
++static uint64_t
++vfio_user_migr_data_len(struct nvmf_vfio_user_ctrlr *vu_ctrlr)
++{
++	struct spdk_nvmf_ns *ns = vfio_user_migr_namespace(vu_ctrlr);
++	struct spdk_bdev *bdev;
++	uint32_t block_size;
++	uint64_t blocks, len;
++
++	if (ns == NULL) {
++		return 0;
++	}
++	bdev = spdk_nvmf_ns_get_bdev(ns);
++	block_size = spdk_bdev_get_block_size(bdev);
++	blocks = spdk_bdev_get_num_blocks(bdev);
++	if (block_size == 0 || blocks == 0 || blocks > UINT64_MAX / block_size ||
++	    spdk_bdev_get_md_size(bdev) != 0) {
++		return 0;
++	}
++	len = blocks * block_size;
++	if (len > SIZE_MAX - vfio_user_migr_metadata_len()) {
++		return 0;
++	}
++	return vfio_user_migr_metadata_len() + len;
++}
++
++static int
+ vfio_user_migr_ctrlr_save_data(struct nvmf_vfio_user_ctrlr *vu_ctrlr)
+ {
+ 	struct spdk_nvmf_ctrlr *ctrlr = vu_ctrlr->ctrlr;
+@@ -3423,8 +3466,21 @@
+ 		}
+ 	};
+ 
+-	/* save magic number */
++	/* save format and namespace geometry */
++	struct spdk_nvmf_ns *ns = vfio_user_migr_namespace(vu_ctrlr);
++	struct spdk_bdev *bdev;
++	int rc;
++
++	if (ns == NULL) {
++		return -EINVAL;
++	}
++	bdev = spdk_nvmf_ns_get_bdev(ns);
+ 	migr_state.ctrlr_header.magic = VFIO_USER_NVME_MIGR_MAGIC;
++	migr_state.ctrlr_header.version = VFIO_USER_NVME_MIGR_VERSION;
++	migr_state.ctrlr_header.namespace_offset = vfio_user_migr_metadata_len();
++	migr_state.ctrlr_header.namespace_len = vu_ctrlr->migr_data_len - vfio_user_migr_metadata_len();
++	migr_state.ctrlr_header.namespace_block_size = spdk_bdev_get_block_size(bdev);
++	migr_state.ctrlr_header.namespace_nsid = spdk_nvmf_ns_get_id(ns);
+ 
+ 	/* save controller data (registers, features, etc.) */
+ 	spdk_nvmf_ctrlr_save_migr_data(ctrlr, &migr_state.nvmf_data);
+@@ -3504,6 +3560,15 @@
+ 	/* write the header last, now that all offsets/lengths are known */
+ 	memcpy(vu_ctrlr->migr_data, &migr_state.ctrlr_header,
+ 	       sizeof(struct vfio_user_nvme_migr_header));
++	rc = spdk_bdev_migration_read(bdev,
++		vu_ctrlr->migr_data + migr_state.ctrlr_header.namespace_offset,
++		migr_state.ctrlr_header.namespace_len);
++	if (rc == 0) {
++		SPDK_NOTICELOG("vfio-user namespace saved nsid=%u bytes=%"PRIu64"\n",
++			      migr_state.ctrlr_header.namespace_nsid,
++			      migr_state.ctrlr_header.namespace_len);
++	}
++	return rc;
+ }
+ 
+ /*
+@@ -3520,8 +3585,9 @@
+ 			    ctrlr_id(vu_ctrlr), name, len, dst_size);
+ 		return -EINVAL;
+ 	}
+-	if (offset > vu_ctrlr->migr_data_len ||
+-	    len > vu_ctrlr->migr_data_len - offset) {
++	if (offset < sizeof(struct vfio_user_nvme_migr_header) ||
++	    offset > vfio_user_migr_metadata_len() ||
++	    len > vfio_user_migr_metadata_len() - offset) {
+ 		SPDK_ERRLOG("%s: migration %s out of bounds: offset %"PRIu64
+ 			    " len %"PRIu64" buf %"PRIu64"\n",
+ 			    ctrlr_id(vu_ctrlr), name, offset, len,
+@@ -3549,6 +3615,23 @@
+ 	if (migr_state->ctrlr_header.magic != VFIO_USER_NVME_MIGR_MAGIC) {
+ 		SPDK_ERRLOG("%s: bad migration magic 0x%x\n", ctrlr_id(vu_ctrlr),
+ 			    migr_state->ctrlr_header.magic);
++		return -EINVAL;
++	}
++
++	struct spdk_nvmf_ns *ns = vfio_user_migr_namespace(vu_ctrlr);
++	struct spdk_bdev *bdev;
++	struct vfio_user_nvme_migr_header *header = &migr_state->ctrlr_header;
++
++	if (ns == NULL || header->version != VFIO_USER_NVME_MIGR_VERSION ||
++	    header->namespace_offset != vfio_user_migr_metadata_len() ||
++	    header->namespace_offset > vu_ctrlr->migr_data_len ||
++	    header->namespace_len != vu_ctrlr->migr_data_len - header->namespace_offset) {
++		return -EINVAL;
++	}
++	bdev = spdk_nvmf_ns_get_bdev(ns);
++	if (header->namespace_nsid != spdk_nvmf_ns_get_id(ns) ||
++	    header->namespace_block_size != spdk_bdev_get_block_size(bdev) ||
++	    vu_ctrlr->migr_data_len != vfio_user_migr_data_len(vu_ctrlr)) {
+ 		return -EINVAL;
+ 	}
+ 
+@@ -3743,6 +3826,22 @@
+ 		return rc;
+ 	}
+ 
++	/* Restore namespace data while the destination device is stopped. */
++	struct spdk_nvmf_ns *ns = vfio_user_migr_namespace(vu_ctrlr);
++
++	if (ns == NULL) {
++		return -EINVAL;
++	}
++	rc = spdk_bdev_migration_write(spdk_nvmf_ns_get_bdev(ns),
++		vu_ctrlr->migr_data + migr_state.ctrlr_header.namespace_offset,
++		migr_state.ctrlr_header.namespace_len);
++	if (rc != 0) {
++		return rc;
++	}
++	SPDK_NOTICELOG("vfio-user namespace restored nsid=%u bytes=%"PRIu64"\n",
++		      migr_state.ctrlr_header.namespace_nsid,
++		      migr_state.ctrlr_header.namespace_len);
++
+ 	/* restore shadow doorbells */
+ 	if (migr_state.ctrlr_header.sdbl) {
+ 		struct nvmf_vfio_user_shadow_doorbells *sdbl;
+@@ -3848,6 +3947,7 @@
+ 	struct nvmf_vfio_user_endpoint *endpoint = vfu_get_private(vfu_ctx);
+ 	struct nvmf_vfio_user_ctrlr *vu_ctrlr = endpoint->ctrlr;
+ 	struct nvmf_vfio_user_sq *sq;
++	uint64_t migration_size;
+ 	int ret = 0;
+ 
+ 	SPDK_DEBUGLOG(nvmf_vfio, "%s: controller state %u, migration state %u\n",
+@@ -3858,15 +3958,28 @@
+ 		/* source: device is quiesced, serialise the controller state */
+ 		vu_ctrlr->in_source_vm = true;
+ 		vu_ctrlr->state = VFIO_USER_CTRLR_MIGRATING;
++		migration_size = vfio_user_migr_data_len(vu_ctrlr);
++		if (migration_size == 0) {
++			errno = EINVAL;
++			return -1;
++		}
++		if (vu_ctrlr->migr_data_len != migration_size) {
++			free(vu_ctrlr->migr_data);
++			vu_ctrlr->migr_data = NULL;
++		}
++		vu_ctrlr->migr_data_len = migration_size;
+ 		if (vu_ctrlr->migr_data == NULL) {
+-			vu_ctrlr->migr_data = calloc(1, vfio_user_migr_data_len());
++			vu_ctrlr->migr_data = calloc(1, migration_size);
+ 			if (vu_ctrlr->migr_data == NULL) {
+ 				errno = ENOMEM;
+ 				return -1;
+ 			}
+ 		}
+-		vu_ctrlr->migr_data_len = vfio_user_migr_data_len();
+-		vfio_user_migr_ctrlr_save_data(vu_ctrlr);
++		ret = vfio_user_migr_ctrlr_save_data(vu_ctrlr);
++		if (ret != 0) {
++			errno = -ret;
++			return -1;
++		}
+ 		vu_ctrlr->migr_data_cursor = 0;
+ 		break;
+ 
+@@ -3893,14 +4006,23 @@
+ 		}
+ 		vu_ctrlr->in_source_vm = false;
+ 
++		migration_size = vfio_user_migr_data_len(vu_ctrlr);
++		if (migration_size == 0) {
++			errno = EINVAL;
++			return -1;
++		}
++		if (vu_ctrlr->migr_data_len != migration_size) {
++			free(vu_ctrlr->migr_data);
++			vu_ctrlr->migr_data = NULL;
++		}
++		vu_ctrlr->migr_data_len = migration_size;
+ 		if (vu_ctrlr->migr_data == NULL) {
+-			vu_ctrlr->migr_data = calloc(1, vfio_user_migr_data_len());
++			vu_ctrlr->migr_data = calloc(1, migration_size);
+ 			if (vu_ctrlr->migr_data == NULL) {
+ 				errno = ENOMEM;
+ 				return -1;
+ 			}
+ 		}
+-		vu_ctrlr->migr_data_len = vfio_user_migr_data_len();
+ 		vu_ctrlr->migr_data_cursor = 0;
+ 
+ 		/*

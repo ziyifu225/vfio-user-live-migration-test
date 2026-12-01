@@ -6,6 +6,7 @@ Device migration experiments on NixOS, with source revisions and build environme
 
 - [Same-host QEMU migration with a physical USB device](experiments/qemu-physical-device/README.md)
 - [QEMU same-host migration (NixOS integration test)](experiments/qemu-same-host-migration/README.md)
+- [QEMU vfio-user migration with SPDK](experiments/qemu-vfio-user-migration/README.md)
 
 See each experiment's README for its environment, usage, permissions, and results.
 

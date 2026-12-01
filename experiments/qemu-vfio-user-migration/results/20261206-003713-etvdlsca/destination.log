@@ -1,0 +1,351 @@
+=== QMP, SPDK RPC and orchestration ===
+[7] [2026-12-05T23:37:37.937576+00:00] [destination] {"spdk_rpc": "nvmf_create_transport -t VFIOUSER", "response": ""}
+[8] [2026-12-05T23:37:38.544556+00:00] [destination] {"spdk_rpc": "bdev_aio_create /var/lib/qemu-vfio-user-migration/destination/namespace.raw NvmeData 512", "response": "NvmeData\n"}
+[9] [2026-12-05T23:37:39.139092+00:00] [destination] {"spdk_rpc": "nvmf_create_subsystem nqn.2026-11.io.experiment:vm -a -s VFIOUSER0001", "response": ""}
+[10] [2026-12-05T23:37:39.629554+00:00] [destination] {"spdk_rpc": "nvmf_subsystem_add_ns nqn.2026-11.io.experiment:vm NvmeData", "response": ""}
+[11] [2026-12-05T23:37:40.149944+00:00] [destination] {"spdk_rpc": "nvmf_subsystem_add_listener nqn.2026-11.io.experiment:vm -t VFIOUSER -a /var/lib/qemu-vfio-user-migration/destination/endpoint -s 0", "response": ""}
+[14] [2026-12-05T23:37:41.552951+00:00] [destination] {"spdk_rpc": "bdev_get_bdevs -b NvmeData", "response": "[\n  {\n    \"name\": \"NvmeData\",\n    \"aliases\": [\n      \"46254564-96c7-493d-ac7b-ba4ef4bb4e77\"\n    ],\n    \"product_name\": \"AIO disk\",\n    \"block_size\": 512,\n    \"num_blocks\": 128,\n    \"preferred_write_alignment\": 0,\n    \"preferred_write_granularity\": 0,\n    \"optimal_write_size\": 0,\n    \"preferred_unmap_alignment\": 0,\n    \"preferred_unmap_granularity\": 0,\n    \"uuid\": \"46254564-96c7-493d-ac7b-ba4ef4bb4e77\",\n    \"assigned_rate_limits\": {\n      \"rw_ios_per_sec\": 0,\n      \"rw_mbytes_per_sec\": 0,\n      \"r_mbytes_per_sec\": 0,\n      \"w_mbytes_per_sec\": 0\n    },\n    \"claimed\": true,\n    \"claim_type\": \"exclusive_write\",\n    \"zoned\": false,\n    \"supported_io_types\": {\n      \"read\": true,\n      \"write\": true,\n      \"unmap\": false,\n      \"flush\": true,\n      \"reset\": true,\n      \"nvme_admin\": false,\n      \"nvme_io\": false,\n      \"nvme_io_md\": false,\n      \"write_zeroes\": true,\n      \"zcopy\": false,\n      \"get_zone_info\": false,\n      \"zone_management\": false,\n      \"zone_append\": false,\n      \"compare\": false,\n      \"compare_and_write\": false,\n      \"abort\": false,\n      \"seek_hole\": false,\n      \"seek_data\": false,\n      \"copy\": false,\n      \"nvme_iov_md\": false,\n      \"nvme_nssr\": false,\n      \"write_uncorrectable\": false\n    },\n    \"driver_specific\": {\n      \"aio\": {\n        \"filename\": \"/var/lib/qemu-vfio-user-migration/destination/namespace.raw\",\n        \"block_size_override\": true,\n        \"readonly\": false,\n        \"fallocate\": false,\n        \"nowait\": false\n      }\n    }\n  }\n]\n"}
+[15] [2026-12-05T23:37:41.916846+00:00] [destination] {"phase": "namespace before guest writes", "storage": {"path": "/var/lib/qemu-vfio-user-migration/destination/namespace.raw", "device": 64768, "inode": 253, "size": 65536, "sha256": "77007cd74a06dc54e5114d01a41d2721679d5668a0c20022fe102c87ad4d65b8", "backend_fds": [17], "namespace_files": ["/var/lib/qemu-vfio-user-migration/destination/namespace.raw"]}}
+[28] [2026-12-05T23:38:06.737493+00:00] [destination] {"command": "query-version", "arguments": null}
+[29] [2026-12-05T23:38:06.745773+00:00] [destination] {"response": {"qemu": {"micro": 3, "minor": 1, "major": 11}, "package": ""}}
+[30] [2026-12-05T23:38:06.879712+00:00] [destination] {"phase": "QEMU service started", "command": "{ path=/nix/store/6vv4c18xmq8k9w7gh4m8af86axmyi799-qemu-vfio-user-migration-11.1.3/bin/qemu-system-x86_64 ; argv[]=/nix/store/6vv4c18xmq8k9w7gh4m8af86axmyi799-qemu-vfio-user-migration-11.1.3/bin/qemu-system-x86_64 -name vfio-user-migration-destination -machine pc-q35-11.1,memory-backend=ram -accel tcg -cpu max -m 256 -smp 1 -object memory-backend-memfd,id=ram,size=256M,share=on -nodefaults -no-user-config -display none -monitor none -nic none -no-reboot -kernel /nix/store/vj90n5y84m5cf930drkvmyzf569gmcar-vfio-user-nvme-guest/kernel -initrd /nix/store/vj90n5y84m5cf930drkvmyzf569gmcar-vfio-user-nvme-guest/initrd -append console=ttyS0,115200 panic=-1 rdinit=/init nokaslr -serial file:/var/lib/qemu-vfio-user-migration/destination/guest.log -qmp tcp:0.0.0.0:4445,server=on,wait=off -D /var/lib/qemu-vfio-user-migration/destination/trace.log -trace events=/nix/store/kf8l5i3dg4x9swcl2hc169xgxikky7qi-vfio-user-migration-trace-events -device {\"addr\":\"0x5\",\"bus\":\"pcie.0\",\"driver\":\"vfio-user-pci\",\"enable-migration\":\"on\",\"id\":\"nvme\",\"socket\":{\"path\":\"/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl\",\"type\":\"unix\"}} -incoming defer ; ignore_errors=no ; start_time=[Sat 2026-12-05 23:38:06 UTC] ; stop_time=[n/a] ; pid=1298 ; code=(null) ; status=0/0 }\n"}
+[31] [2026-12-05T23:38:06.880097+00:00] [destination] {"command": "migrate-incoming", "arguments": {"uri": "unix:/var/lib/qemu-vfio-user-migration/migration.sock"}}
+[32] [2026-12-05T23:38:06.900000+00:00] [destination] {"response": {}}
+[40] [2026-12-05T23:38:06.993336+00:00] [destination] {"command": "quit", "confirmation": "service exit"}
+
+=== QEMU VFIO/migration trace ===
+vfio_user_version  major 0 minor 0 caps: {"capabilities": {"pgsizes": 4096, "max_msg_fds": 16, "max_dma_maps": 65535, "max_data_xfer_size": 1048576, "migration": {"max_bitmap_size": 268435456, "pgsize": 4096}, "write_multiple": true}}
+vfio_user_send_write  id 0x0 wrote 0xd6
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x0 cmd 0x1 size 0x7d flags 0x1
+vfio_user_recv_read  id 0x0 read 0x6d
+vfio_user_version  major 0 minor 0 caps: { "capabilities": { "max_msg_fds": 8, "max_data_xfer_size": 1048576, "migration": { "pgsize": 4096 } } }
+vfio_user_dma_map  iova 0x0 size 0x10000000 off 0x0 flags 0x3 async_ops 1
+vfio_user_send_write  id 0x1 wrote 0x30
+vfio_user_dma_map  iova 0xfffc0000 size 0x40000 off 0x0 flags 0x1 async_ops 1
+vfio_user_send_write  id 0x2 wrote 0x30
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x1 cmd 0x2 size 0x10 flags 0x1
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x2 cmd 0x2 size 0x10 flags 0x1
+vfio_user_send_write  id 0x3 wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x3 cmd 0x4 size 0x20 flags 0x1
+vfio_user_recv_read  id 0x3 read 0x10
+vfio_user_get_info  #regions 9 #irqs 5
+vfio_user_send_write  id 0x4 wrote 0x30
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x4 cmd 0x5 size 0x30 flags 0x1
+vfio_user_recv_read  id 0x4 read 0x20
+vfio_user_get_region_info  index 0 flags 0x7 size 0x4000
+vfio_user_send_write  id 0x5 wrote 0x30
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x5 cmd 0x5 size 0x50 flags 0x1
+vfio_user_recv_read  id 0x5 read 0x40
+vfio_user_get_region_info  index 0 flags 0xf size 0x4000
+vfio_user_send_write  id 0x6 wrote 0x30
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x6 cmd 0x5 size 0x30 flags 0x1
+vfio_user_recv_read  id 0x6 read 0x20
+vfio_user_get_region_info  index 1 flags 0x0 size 0x0
+vfio_user_send_write  id 0x7 wrote 0x30
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x7 cmd 0x5 size 0x30 flags 0x1
+vfio_user_recv_read  id 0x7 read 0x20
+vfio_user_get_region_info  index 2 flags 0x0 size 0x0
+vfio_user_send_write  id 0x8 wrote 0x30
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x8 cmd 0x5 size 0x30 flags 0x1
+vfio_user_recv_read  id 0x8 read 0x20
+vfio_user_get_region_info  index 3 flags 0x0 size 0x0
+vfio_user_send_write  id 0x9 wrote 0x30
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x9 cmd 0x5 size 0x30 flags 0x1
+vfio_user_recv_read  id 0x9 read 0x20
+vfio_user_get_region_info  index 4 flags 0x3 size 0x2000
+vfio_user_send_write  id 0xa wrote 0x30
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0xa cmd 0x5 size 0x30 flags 0x1
+vfio_user_recv_read  id 0xa read 0x20
+vfio_user_get_region_info  index 5 flags 0x3 size 0x1000
+vfio_user_send_write  id 0xb wrote 0x30
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0xb cmd 0x5 size 0x30 flags 0x1
+vfio_user_recv_read  id 0xb read 0x20
+vfio_user_get_region_info  index 7 flags 0x3 size 0x1000
+vfio_user_send_write  id 0xc wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0xc cmd 0x7 size 0x20 flags 0x1
+vfio_user_recv_read  id 0xc read 0x10
+vfio_user_get_irq_info  index 3 flags 0x1 count 1
+vfio_user_region_rw  region 7 offset 0x0 count 4096
+vfio_user_send_write  id 0xd wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0xd cmd 0x9 size 0x1020 flags 0x1
+vfio_user_recv_read  id 0xd read 0x1010
+vfio_user_region_rw  region 7 offset 0x30 count 4
+vfio_user_send_write  id 0xe wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0xe cmd 0x9 size 0x24 flags 0x1
+vfio_user_recv_read  id 0xe read 0x14
+vfio_user_region_rw  region 7 offset 0x30 count 4
+vfio_user_send_write  id 0xf wrote 0x24
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0xf cmd 0xa size 0x20 flags 0x1
+vfio_user_recv_read  id 0xf read 0x10
+vfio_user_region_rw  region 7 offset 0x30 count 4
+vfio_user_send_write  id 0x10 wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x10 cmd 0x9 size 0x24 flags 0x1
+vfio_user_recv_read  id 0x10 read 0x14
+vfio_user_region_rw  region 7 offset 0x30 count 4
+vfio_user_send_write  id 0x11 wrote 0x24
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x11 cmd 0xa size 0x20 flags 0x1
+vfio_user_recv_read  id 0x11 read 0x10
+vfio_user_region_rw  region 7 offset 0x10 count 4
+vfio_user_send_write  id 0x12 wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x12 cmd 0x9 size 0x24 flags 0x1
+vfio_user_recv_read  id 0x12 read 0x14
+vfio_user_region_rw  region 7 offset 0x20 count 4
+vfio_user_send_write  id 0x13 wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x13 cmd 0x9 size 0x24 flags 0x1
+vfio_user_recv_read  id 0x13 read 0x14
+vfio_user_region_rw  region 7 offset 0x24 count 4
+vfio_user_send_write  id 0x14 wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x14 cmd 0x9 size 0x24 flags 0x1
+vfio_user_recv_read  id 0x14 read 0x14
+vfio_user_region_rw  region 7 offset 0x86 count 2
+vfio_user_send_write  id 0x15 wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x15 cmd 0x9 size 0x22 flags 0x1
+vfio_user_recv_read  id 0x15 read 0x12
+vfio_user_region_rw  region 7 offset 0x88 count 4
+vfio_user_send_write  id 0x16 wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x16 cmd 0x9 size 0x24 flags 0x1
+vfio_user_recv_read  id 0x16 read 0x14
+vfio_user_region_rw  region 7 offset 0x8c count 4
+vfio_user_send_write  id 0x17 wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x17 cmd 0x9 size 0x24 flags 0x1
+vfio_user_recv_read  id 0x17 read 0x14
+vfio_user_send_write  id 0x18 wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x18 cmd 0x7 size 0x20 flags 0x1
+vfio_user_recv_read  id 0x18 read 0x10
+vfio_user_get_irq_info  index 2 flags 0x1 count 512
+vfio_user_region_rw  region 7 offset 0x3d count 1
+vfio_user_send_write  id 0x19 wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x19 cmd 0x9 size 0x21 flags 0x1
+vfio_user_recv_read  id 0x19 read 0x11
+vfio_user_region_rw  region 7 offset 0x3d count 1
+vfio_user_send_write  id 0x1a wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x1a cmd 0x9 size 0x21 flags 0x1
+vfio_user_recv_read  id 0x1a read 0x11
+vfio_user_set_irqs  index 0 start 0 count 1 flags 0x24
+vfio_user_send_write  id 0x1b wrote 0x24
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x1b cmd 0x8 size 0x10 flags 0x1
+vfio_user_send_write  id 0x1c wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x1c cmd 0x10 size 0x20 flags 0x1
+vfio_user_recv_read  id 0x1c read 0x10
+vfio_user_device_io_device_feature  argsz 0x10 flags 0x10001
+vfio_user_send_write  id 0x1d wrote 0x18
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x1d cmd 0x10 size 0x18 flags 0x1
+vfio_user_recv_read  id 0x1d read 0x8
+vfio_user_device_io_device_feature  argsz 0x8 flags 0x40006
+vfio_migration_init  (vfio-user:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) mig_flags 0x1, precopy_info_v2_used 0, dirty_pages_supported 1
+vfio_migration_realize  (vfio-user:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl)
+vfio_user_set_irqs  index 3 start 0 count 1 flags 0x24
+vfio_user_send_write  id 0x1e wrote 0x24
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x1e cmd 0x8 size 0x10 flags 0x1
+vfio_user_set_irqs  index 0 start 0 count 0 flags 0x21
+vfio_user_send_write  id 0x1f wrote 0x24
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x1f cmd 0x8 size 0x10 flags 0x1
+vfio_user_region_rw  region 7 offset 0x4 count 2
+vfio_user_send_write  id 0x20 wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x20 cmd 0x9 size 0x22 flags 0x1
+vfio_user_recv_read  id 0x20 read 0x12
+vfio_user_region_rw  region 7 offset 0x4 count 2
+vfio_user_send_write  id 0x21 wrote 0x22
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x21 cmd 0xa size 0x20 flags 0x1
+vfio_user_recv_read  id 0x21 read 0x10
+vfio_user_region_rw  region 7 offset 0x44 count 2
+vfio_user_send_write  id 0x22 wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x22 cmd 0x9 size 0x22 flags 0x1
+vfio_user_recv_read  id 0x22 read 0x12
+vfio_user_send_write  id 0x23 wrote 0x10
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x23 cmd 0xd size 0x10 flags 0x1
+vfio_user_region_rw  region 7 offset 0x3d count 1
+vfio_user_send_write  id 0x24 wrote 0x20
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x24 cmd 0x9 size 0x21 flags 0x1
+vfio_user_recv_read  id 0x24 read 0x11
+vfio_user_set_irqs  index 0 start 0 count 1 flags 0x24
+vfio_user_send_write  id 0x25 wrote 0x24
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x25 cmd 0x8 size 0x10 flags 0x1
+vfio_user_region_rw  region 7 offset 0x10 count 4
+vfio_user_send_write  id 0x26 wrote 0x24
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x26 cmd 0xa size 0x20 flags 0x1
+vfio_user_recv_read  id 0x26 read 0x10
+vfio_user_region_rw  region 7 offset 0x14 count 4
+vfio_user_send_write  id 0x27 wrote 0x24
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x27 cmd 0xa size 0x20 flags 0x1
+vfio_user_recv_read  id 0x27 read 0x10
+vfio_user_region_rw  region 7 offset 0x18 count 4
+vfio_user_send_write  id 0x28 wrote 0x24
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x28 cmd 0xa size 0x20 flags 0x1
+vfio_user_recv_read  id 0x28 read 0x10
+vfio_user_region_rw  region 7 offset 0x1c count 4
+vfio_user_send_write  id 0x29 wrote 0x24
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x29 cmd 0xa size 0x20 flags 0x1
+vfio_user_recv_read  id 0x29 read 0x10
+vfio_user_region_rw  region 7 offset 0x20 count 4
+vfio_user_send_write  id 0x2a wrote 0x24
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x2a cmd 0xa size 0x20 flags 0x1
+vfio_user_recv_read  id 0x2a read 0x10
+vfio_user_region_rw  region 7 offset 0x24 count 4
+vfio_user_send_write  id 0x2b wrote 0x24
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x2b cmd 0xa size 0x20 flags 0x1
+vfio_user_recv_read  id 0x2b read 0x10
+vfio_user_dma_unmap  iova 0x0 size 0x10000000 flags 0x0 async_ops 1
+vfio_user_send_write  id 0x2c wrote 0x28
+vfio_user_dma_map  iova 0x0 size 0xc0000 off 0x0 flags 0x3 async_ops 1
+vfio_user_send_write  id 0x2d wrote 0x30
+vfio_user_dma_map  iova 0xc0000 size 0x20000 off 0x0 flags 0x1 async_ops 1
+vfio_user_send_write  id 0x2e wrote 0x30
+vfio_user_dma_map  iova 0xe0000 size 0x20000 off 0x0 flags 0x1 async_ops 1
+vfio_user_send_write  id 0x2f wrote 0x30
+vfio_user_dma_map  iova 0x100000 size 0xff00000 off 0x100000 flags 0x3 async_ops 1
+vfio_user_send_write  id 0x30 wrote 0x30
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x2c cmd 0x3 size 0x28 flags 0x1
+vfio_user_recv_read  id 0x2c read 0x18
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x2d cmd 0x2 size 0x10 flags 0x1
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x2e cmd 0x2 size 0x10 flags 0x1
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x2f cmd 0x2 size 0x10 flags 0x1
+vfio_user_recv_hdr  (unix:/var/lib/qemu-vfio-user-migration/destination/endpoint/cntrl) id 0x30 cmd 0x2 size 0x10 flags 0x1
+migrate_set_state new state setup
+migrate_set_state new state failed
+
+=== QEMU diagnostics ===
+qemu-system-x86_64: Failed to peek at channel
+
+=== SPDK vfio-user controller ===
+[2026-12-05 23:37:36.383371] Starting SPDK v26.09 / DPDK 26.03.0 initialization...
+[2026-12-05 23:37:36.383589] [ DPDK EAL parameters: nvmf --no-shconf -l 1 -m 512 --no-pci --no-huge --legacy-mem --iova-mode=va --no-telemetry --log-level=lib.eal:6 --log-level=lib.cryptodev:5 --log-level=lib.power:5 --log-level=user1:6 --base-virtaddr=0x200000000000 --file-prefix=spdk_pid990 ]
+[2026-12-05 23:37:36.520447] app.c: 993:spdk_app_start: *NOTICE*: Total cores available: 1
+[2026-12-05 23:37:36.638392] reactor.c: 996:reactor_run: *NOTICE*: Reactor started on core 1
+[2026-12-05 23:37:38.007120] vfio_user.c:1218:nvmf_vfio_user_create: *DEBUG*: vfio_user transport: disable_mappable_bar0=0
+[2026-12-05 23:37:38.007180] vfio_user.c:1220:nvmf_vfio_user_create: *DEBUG*: vfio_user transport: disable_adaptive_irq=0
+[2026-12-05 23:37:38.007196] vfio_user.c:1222:nvmf_vfio_user_create: *DEBUG*: vfio_user transport: disable_shadow_doorbells=1
+[2026-12-05 23:37:38.007222] vfio_user.c:4933:nvmf_vfio_user_poll_group_create: *DEBUG*: create poll group
+[2026-12-05 23:37:40.222699] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: added PCI cap "Power Management" size=0x8 offset=0x40
+[2026-12-05 23:37:40.222742] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: added PCI cap "PCI Express" size=0x3c offset=0x48
+[2026-12-05 23:37:40.222759] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: added PCI cap "MSI-X" size=0xc offset=0x84
+[2026-12-05 23:37:40.222795] vfio_user.c:4345:vfio_user_register_accept_poller: *DEBUG*: registering accept poller
+[2026-12-05 23:37:40.222821] vfio_user.c:4830:nvmf_vfio_user_listen_associate: *DEBUG*: Endpoint /var/lib/qemu-vfio-user-migration/destination/endpoint created with numa_id -1
+[2026-12-05 23:38:06.725881] vfio_user.c:4881:nvmf_vfio_user_accept: *DEBUG*: attach succeeded
+[2026-12-05 23:38:06.725934] vfio_user.c:4429:nvmf_vfio_user_create_ctrlr: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint
+[2026-12-05 23:38:06.726178] vfio_user.c:5453:nvmf_vfio_user_poll_group_add: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: add QP0=0x6473109c0f10(0x6473109c0f10) to poll_group=0x64731099ce30
+[2026-12-05 23:38:06.726197] vfio_user.c:5489:nvmf_vfio_user_poll_group_add: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: sending connect fabrics command for qid:0 cntlid=0x1
+[2026-12-05 23:38:06.727313] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: quiescing device
+[2026-12-05 23:38:06.727343] vfio_user.c:3241:vfio_user_dev_quiesce_cb: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint starts to quiesce
+[2026-12-05 23:38:06.727360] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device quiesced immediately
+[2026-12-05 23:38:06.727378] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: adding DMA region [0, 0x10000000) offset=0 flags=0x3
+[2026-12-05 23:38:06.727435] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: mapped DMA region iova=[(nil), 0x10000000) vaddr=0x793646cdf000 page_size=1000 mapping=[0x793646cdf000, 0x793656cdf000)
+[2026-12-05 23:38:06.727458] vfio_user.c:2557:memory_region_add_cb: *DEBUG*: Invalid memory region vaddr 0x793646cdf000, IOVA 0x793646cdf000-0x793656cdf000
+[2026-12-05 23:38:06.727488] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device unquiesced
+[2026-12-05 23:38:06.728294] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: quiescing device
+[2026-12-05 23:38:06.728315] vfio_user.c:3241:vfio_user_dev_quiesce_cb: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint starts to quiesce
+[2026-12-05 23:38:06.728331] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device quiesced immediately
+[2026-12-05 23:38:06.728386] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: adding DMA region [0xfffc0000, 0x100000000) offset=0 flags=0x1
+[2026-12-05 23:38:06.728437] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device unquiesced
+[2026-12-05 23:38:06.729300] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: devinfo flags 0x3, num_regions 9, num_irqs 5
+[2026-12-05 23:38:06.730297] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region_info[0] offset 0 flags 0x7 size 16384 argsz 64
+[2026-12-05 23:38:06.731298] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: dev_get_caps: area 0 [0x1000, 0x2000)
+[2026-12-05 23:38:06.731321] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region_info[0] offset 0 flags 0xf size 16384 argsz 64
+[2026-12-05 23:38:06.732298] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region_info[1] offset 0 flags 0 size 0 argsz 32
+[2026-12-05 23:38:06.733299] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region_info[2] offset 0 flags 0 size 0 argsz 32
+[2026-12-05 23:38:06.734868] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region_info[3] offset 0 flags 0 size 0 argsz 32
+[2026-12-05 23:38:06.735871] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region_info[4] offset 0 flags 0x3 size 8192 argsz 32
+[2026-12-05 23:38:06.736859] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region_info[5] offset 0 flags 0x3 size 4096 argsz 32
+[2026-12-05 23:38:06.737858] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region_info[7] offset 0 flags 0x3 size 4096 argsz 32
+[2026-12-05 23:38:06.739900] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: read 4096 bytes at 0
+[2026-12-05 23:38:06.740857] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: read 0 from (0x30:4)
+[2026-12-05 23:38:06.741858] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: write mask to EROM ignored
+[2026-12-05 23:38:06.741881] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: wrote 0xfffff800 to (0x30:4)
+[2026-12-05 23:38:06.742860] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: read 0 from (0x30:4)
+[2026-12-05 23:38:06.743856] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: cleared EROM
+[2026-12-05 23:38:06.743878] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: wrote 0 to (0x30:4)
+[2026-12-05 23:38:06.744857] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: read 0 from (0x10:4)
+[2026-12-05 23:38:06.745858] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: read 0 from (0x20:4)
+[2026-12-05 23:38:06.746859] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: read 0 from (0x24:4)
+[2026-12-05 23:38:06.747861] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: read 0x1ff from (0x86:2)
+[2026-12-05 23:38:06.748860] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: read 0x4 from (0x88:4)
+[2026-12-05 23:38:06.749862] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: read 0x5 from (0x8c:4)
+[2026-12-05 23:38:06.753865] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: read 0x1 from (0x3d:1)
+[2026-12-05 23:38:06.754861] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: read 0x1 from (0x3d:1)
+[2026-12-05 23:38:06.755864] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: setting IRQ INTx flags=0x24 range [0, 1)
+[2026-12-05 23:38:06.755885] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: event fd[0]=21
+[2026-12-05 23:38:06.758863] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: setting IRQ ERR flags=0x24 range [0, 1)
+[2026-12-05 23:38:06.758885] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: err fd=22
+[2026-12-05 23:38:06.773873] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: disabling IRQ type INTx range [0, 1)
+[2026-12-05 23:38:06.774868] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: read 0 from (0x4:2)
+[2026-12-05 23:38:06.775869] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: wrote 0 to (0x4:2)
+[2026-12-05 23:38:06.776867] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: read 0x8 from (0x44:2)
+[2026-12-05 23:38:06.777864] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: quiescing device
+[2026-12-05 23:38:06.777895] vfio_user.c:3241:vfio_user_dev_quiesce_cb: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint starts to quiesce
+[2026-12-05 23:38:06.777914] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device quiesced immediately
+[2026-12-05 23:38:06.777931] vfio_user.c:2997:vfio_user_log: *INFO*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device reset by client
+[2026-12-05 23:38:06.777950] vfio_user.c:3284:vfio_user_device_reset: *DEBUG*: Device reset type 0
+[2026-12-05 23:38:06.777974] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device unquiesced
+[2026-12-05 23:38:06.778865] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: read 0x1 from (0x3d:1)
+[2026-12-05 23:38:06.779868] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: setting IRQ INTx flags=0x24 range [0, 1)
+[2026-12-05 23:38:06.779890] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: event fd[0]=21
+[2026-12-05 23:38:06.780864] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: BAR0 addr 0x0
+[2026-12-05 23:38:06.780891] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: wrote 0 to (0x10:4)
+[2026-12-05 23:38:06.781866] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: wrote 0 to (0x14:4)
+[2026-12-05 23:38:06.782866] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: wrote 0 to (0x18:4)
+[2026-12-05 23:38:06.783864] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: wrote 0 to (0x1c:4)
+[2026-12-05 23:38:06.784866] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: BAR4 addr 0x0
+[2026-12-05 23:38:06.784888] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: wrote 0 to (0x20:4)
+[2026-12-05 23:38:06.785867] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: BAR5 addr 0x0
+[2026-12-05 23:38:06.785918] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: region7: wrote 0 to (0x24:4)
+[2026-12-05 23:38:06.786864] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: quiescing device
+[2026-12-05 23:38:06.786885] vfio_user.c:3241:vfio_user_dev_quiesce_cb: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint starts to quiesce
+[2026-12-05 23:38:06.786901] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device quiesced immediately
+[2026-12-05 23:38:06.786919] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: removing DMA region [0, 0x10000000) flags=0
+[2026-12-05 23:38:06.786937] vfio_user.c:2635:memory_region_remove_cb: *DEBUG*: Invalid memory region vaddr 0x793646cdf000, IOVA 0x793646cdf000-0x793656cdf000
+[2026-12-05 23:38:06.786978] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device unquiesced
+[2026-12-05 23:38:06.787868] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: quiescing device
+[2026-12-05 23:38:06.787888] vfio_user.c:3241:vfio_user_dev_quiesce_cb: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint starts to quiesce
+[2026-12-05 23:38:06.787904] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device quiesced immediately
+[2026-12-05 23:38:06.787922] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: adding DMA region [0, 0xc0000) offset=0 flags=0x3
+[2026-12-05 23:38:06.787963] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: mapped DMA region iova=[(nil), 0xc0000) vaddr=0x793656c1f000 page_size=1000 mapping=[0x793656c1f000, 0x793656cdf000)
+[2026-12-05 23:38:06.787981] vfio_user.c:2557:memory_region_add_cb: *DEBUG*: Invalid memory region vaddr 0x793656c1f000, IOVA 0x793656c1f000-0x793656cdf000
+[2026-12-05 23:38:06.788007] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device unquiesced
+[2026-12-05 23:38:06.788867] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: quiescing device
+[2026-12-05 23:38:06.788889] vfio_user.c:3241:vfio_user_dev_quiesce_cb: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint starts to quiesce
+[2026-12-05 23:38:06.788912] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device quiesced immediately
+[2026-12-05 23:38:06.788930] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: adding DMA region [0xc0000, 0xe0000) offset=0 flags=0x1
+[2026-12-05 23:38:06.788957] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device unquiesced
+[2026-12-05 23:38:06.789865] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: quiescing device
+[2026-12-05 23:38:06.789887] vfio_user.c:3241:vfio_user_dev_quiesce_cb: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint starts to quiesce
+[2026-12-05 23:38:06.789912] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device quiesced immediately
+[2026-12-05 23:38:06.789929] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: adding DMA region [0xe0000, 0x100000) offset=0 flags=0x1
+[2026-12-05 23:38:06.789957] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device unquiesced
+[2026-12-05 23:38:06.790869] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: quiescing device
+[2026-12-05 23:38:06.790894] vfio_user.c:3241:vfio_user_dev_quiesce_cb: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint starts to quiesce
+[2026-12-05 23:38:06.790947] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device quiesced immediately
+[2026-12-05 23:38:06.790969] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: adding DMA region [0x100000, 0x10000000) offset=0x100000 flags=0x3
+[2026-12-05 23:38:06.791012] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: mapped DMA region iova=[0x100000, 0x10000000) vaddr=0x793646d1f000 page_size=1000 mapping=[0x793646d1f000, 0x793656c1f000)
+[2026-12-05 23:38:06.791029] vfio_user.c:2557:memory_region_add_cb: *DEBUG*: Invalid memory region vaddr 0x793646d1f000, IOVA 0x793646d1f000-0x793656c1f000
+[2026-12-05 23:38:06.791052] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: device unquiesced
+[2026-12-05 23:38:07.078971] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: failed to receive request header: No message of desired type
+[2026-12-05 23:38:07.079029] vfio_user.c:2997:vfio_user_log: *INFO*: /var/lib/qemu-vfio-user-migration/destination/endpoint: vfu_reset_ctx: No message of desired type
+[2026-12-05 23:38:07.079052] vfio_user.c:3241:vfio_user_dev_quiesce_cb: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint starts to quiesce
+[2026-12-05 23:38:07.079074] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: removing DMA region iova=[0xfffc0000, 0x100000000) vaddr=(nil) mapping=[(nil), (nil))
+[2026-12-05 23:38:07.079103] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: removing DMA region iova=[(nil), 0xc0000) vaddr=0x793656c1f000 mapping=[0x793656c1f000, 0x793656cdf000)
+[2026-12-05 23:38:07.079122] vfio_user.c:2635:memory_region_remove_cb: *DEBUG*: Invalid memory region vaddr 0x793656c1f000, IOVA 0x793656c1f000-0x793656cdf000
+[2026-12-05 23:38:07.079159] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: removing DMA region iova=[0xc0000, 0xe0000) vaddr=(nil) mapping=[(nil), (nil))
+[2026-12-05 23:38:07.079178] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: removing DMA region iova=[0xe0000, 0x100000) vaddr=(nil) mapping=[(nil), (nil))
+[2026-12-05 23:38:07.079197] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: removing DMA region iova=[0x100000, 0x10000000) vaddr=0x793646d1f000 mapping=[0x793646d1f000, 0x793656c1f000)
+[2026-12-05 23:38:07.079214] vfio_user.c:2635:memory_region_remove_cb: *DEBUG*: Invalid memory region vaddr 0x793646d1f000, IOVA 0x793646d1f000-0x793656c1f000
+[2026-12-05 23:38:07.079258] vfio_user.c:3284:vfio_user_device_reset: *DEBUG*: Device reset type 1
+[2026-12-05 23:38:07.079280] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: disabling IRQ type REQ range [0, 1)
+[2026-12-05 23:38:07.079299] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: disabling IRQ type ERR range [0, 1)
+[2026-12-05 23:38:07.079350] vfio_user.c:5106:vfio_user_destroy_ctrlr: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint stop processing
+[2026-12-05 23:38:07.079379] vfio_user.c:5513:nvmf_vfio_user_poll_group_remove: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: remove NVMf QP0=0x6473109c0f10 from NVMf poll_group=0x64731099ce30
+[2026-12-05 23:38:07.079399] vfio_user.c:1737:delete_sq_done: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: delete sqid:0=0x6473109c0f10 done
+[2026-12-05 23:38:07.079434] vfio_user.c:1757:delete_sq_done: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: try to delete cqid:0=0x6473109c3ca0
+[2026-12-05 23:38:07.079453] vfio_user.c:4413:free_ctrlr: *DEBUG*: free /var/lib/qemu-vfio-user-migration/destination/endpoint
+[2026-12-05 23:38:07.079469] vfio_user.c:1779:free_qp: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: Free sqid:0
+[2026-12-05 23:38:07.079591] vfio_user.c:1791:free_qp: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: Free cqid:0
+[2026-12-05 23:38:07.079628] vfio_user.c:4345:vfio_user_register_accept_poller: *DEBUG*: registering accept poller
+[2026-12-05 23:38:07.280408] vfio_user.c:4657:nvmf_vfio_user_stop_listen: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: stop listen
+[2026-12-05 23:38:07.280466] vfio_user.c:1072:nvmf_vfio_user_destroy_endpoint: *DEBUG*: destroy endpoint /var/lib/qemu-vfio-user-migration/destination/endpoint
+[2026-12-05 23:38:07.280569] vfio_user.c:2997:vfio_user_log: *INFO*: /var/lib/qemu-vfio-user-migration/destination/endpoint: vfu_reset_ctx: Cannot send after transport endpoint shutdown
+[2026-12-05 23:38:07.280589] vfio_user.c:3284:vfio_user_device_reset: *DEBUG*: Device reset type 1
+[2026-12-05 23:38:07.280607] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: disabling IRQ type REQ range [0, 1)
+[2026-12-05 23:38:07.280623] vfio_user.c:2995:vfio_user_log: *DEBUG*: /var/lib/qemu-vfio-user-migration/destination/endpoint: disabling IRQ type ERR range [0, 1)
+[2026-12-05 23:38:07.289833] vfio_user.c:5074:nvmf_vfio_user_poll_group_destroy: *DEBUG*: destroy poll group
+[2026-12-05 23:38:07.294244] vfio_user.c:1103:nvmf_vfio_user_destroy: *DEBUG*: destroy transport
+
+=== Guest NVMe driver and I/O ===
