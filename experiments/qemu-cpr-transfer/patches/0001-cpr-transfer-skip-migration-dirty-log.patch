@@ -1,0 +1,45 @@
+Subject: [PATCH] migration: skip migration dirty logging for CPR transfer
+
+Experiment-local change: CPR transfer preserves RAM through shared backing
+objects. Skip migration dirty-log startup, bitmap synchronization and the
+matching stop path for this mode. Other migration modes retain their existing
+behavior. The generic RAM block and migration-state setup remains in place.
+
+--- a/migration/ram.c
++++ b/migration/ram.c
+@@ -1176,6 +1176,11 @@
+     Error *local_err = NULL;
+     assert(ram_state);
+
++    /* Do not invoke dirty-log listeners for RAM preserved by CPR transfer. */
++    if (migrate_mode() == MIG_MODE_CPR_TRANSFER) {
++        return;
++    }
++
+     /*
+      * The current notifier usage is just an optimization to migration, so we
+      * don't stop the normal migration process in the error case.
+@@ -2456,8 +2461,9 @@
+ {
+     RAMState **rsp = opaque;
+
+-    /* We don't use dirty log with background snapshots */
+-    if (!migrate_background_snapshot()) {
++    /* Background snapshots and CPR transfer do not use migration dirty logs. */
++    if (!migrate_background_snapshot() &&
++        migrate_mode() != MIG_MODE_CPR_TRANSFER) {
+         /* caller have hold BQL or is in a bh, so there is
+          * no writing race against the migration bitmap
+          */
+@@ -2872,8 +2878,9 @@
+
+     WITH_RCU_READ_LOCK_GUARD() {
+         ram_list_init_bitmaps();
+-        /* We don't use dirty log with background snapshots */
+-        if (!migrate_background_snapshot()) {
++        /* Shared RAM in CPR transfer needs no migration dirty logging. */
++        if (!migrate_background_snapshot() &&
++            migrate_mode() != MIG_MODE_CPR_TRANSFER) {
+             ret = memory_global_dirty_log_start(GLOBAL_DIRTY_MIGRATION, errp);
+             if (!ret) {
+                 goto out_unlock;
