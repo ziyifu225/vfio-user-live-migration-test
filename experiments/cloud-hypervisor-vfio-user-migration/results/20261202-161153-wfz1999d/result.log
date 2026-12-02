@@ -1,0 +1,11 @@
+Result: FAIL
+Independent backend preflight: PASS
+Native migration completion: PASS
+Destination VM running: PASS
+Shared guest RAM fd: PASS
+Destination NVMe write/read: FAIL
+Destination IRQ eventfd binding: PASS
+Destination NVMe interrupt delivery: NOT CONFIRMED
+Destination IRQ/I/O health: FAIL
+Failure stage: destination state and NVMe restoration
+Failure: Destination IRQ/I/O error: ('guest.log', '[   37.504147] nvme nvme0: I/O tag 13 (000d) opcode 0x1 (I/O Cmd) QID 1 timeout, aborting req_op:WRITE(1) size:4096')
