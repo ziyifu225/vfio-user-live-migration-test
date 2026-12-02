@@ -14,3 +14,7 @@
 	path = source/spdk-vfio-user-v26.09
 	url = https://github.com/ziyifu225/spdk.git
 	branch = master-thesis
+[submodule "source/cloud-hypervisor-v55.0"]
+	path = source/cloud-hypervisor-v55.0
+	url = https://github.com/ziyifu225/cloud-hypervisor.git
+	branch = master-thesis

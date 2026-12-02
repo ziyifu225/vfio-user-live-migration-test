@@ -2,6 +2,10 @@
   description = "Pinned, command-line migration experiments on NixOS";
 
   inputs = {
+    cloud-hypervisor-v55 = {
+      url = "github:ziyifu225/cloud-hypervisor/96bd3afd6d618102dcd4ca4782276468bb62f3ab";
+      flake = false;
+    };
     nixpkgs.url = "github:NixOS/nixpkgs/da6dc0e7b26060f2f71ce3ef7088fb56ee44fa36";
     qemu-usb-11-1-3 = {
       url = "github:ziyifu225/qemu/005c61c0ef6f6ae615283440b4bb7be51b2c6ddd";
@@ -56,6 +60,7 @@
   outputs =
     {
       self,
+      cloud-hypervisor-v55,
       nixpkgs,
       qemu-usb-11-1-3,
       qemu-vfio-user,
@@ -102,12 +107,18 @@
         ipsecSource = spdk-ipsec-mb-v26-09;
         isalSource = spdk-isal-v26-09;
       };
+      cloudHypervisorMigration = import ./experiments/cloud-hypervisor-vfio-user-migration {
+        inherit pkgs;
+        cloudHypervisorSource = cloud-hypervisor-v55;
+        spdk = cprTransfer.packages.qemu-cpr-transfer-spdk;
+      };
     in
     {
       packages.${system} =
         sameHostMigration.packages
         // vfioUserMigration.packages
         // cprTransfer.packages
+        // cloudHypervisorMigration.packages
         // {
           qemu-physical-device = experiment.runner;
           qemu-physical-device-qemu = experiment.qemu;
@@ -119,6 +130,7 @@
         sameHostMigration.apps
         // vfioUserMigration.apps
         // cprTransfer.apps
+        // cloudHypervisorMigration.apps
         // {
           qemu-physical-device = {
             type = "app";
@@ -136,6 +148,7 @@
         sameHostMigration.checks
         // vfioUserMigration.checks
         // cprTransfer.checks
+        // cloudHypervisorMigration.checks
         // {
           runner =
             pkgs.runCommand "migration-runner-tests"

@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "cloud-hypervisor-v55": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795125610,
+        "narHash": "sha256-KqZkfyRfyujFsCOo8SGRsrHFfZR14DHi8b6Y6ZbMdck=",
+        "owner": "ziyifu225",
+        "repo": "cloud-hypervisor",
+        "rev": "96bd3afd6d618102dcd4ca4782276468bb62f3ab",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ziyifu225",
+        "repo": "cloud-hypervisor",
+        "rev": "96bd3afd6d618102dcd4ca4782276468bb62f3ab",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1792615934,
@@ -103,6 +120,7 @@
     },
     "root": {
       "inputs": {
+        "cloud-hypervisor-v55": "cloud-hypervisor-v55",
         "nixpkgs": "nixpkgs",
         "qemu-keycodemapdb": "qemu-keycodemapdb",
         "qemu-softfloat": "qemu-softfloat",
