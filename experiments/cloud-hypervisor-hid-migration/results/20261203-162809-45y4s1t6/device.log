@@ -1,0 +1,71 @@
+=== source device ===
+[2026-12-03T15:28:30Z INFO  display::vnc] vnc: listening on TCP 0.0.0.0:5901
+[2026-12-03T15:28:30Z INFO  vfio_display_hid] vfio-user UHCI and RAMFB VNC: listening on /var/lib/chv-hid-migration/source/endpoint/device.sock
+[2026-12-03T15:28:30Z INFO  vfio_display_hid] awaiting firmware framebuffer configuration via BAR0
+[2026-12-03T15:28:51Z INFO  vfio_user] Received client version: major = 0 minor = 1 capabilities = Capabilities { max_msg_fds: 1, max_data_xfer_size: 1048576, migration: MigrationCapabilities { pgsize: 4096 } }
+[2026-12-03T15:28:51Z INFO  vfio_user] Sent server version: major = 0 minor = 0 capabilities = Capabilities { max_msg_fds: 1, max_data_xfer_size: 1048576, migration: MigrationCapabilities { pgsize: 4096 } }
+[2026-12-03T15:28:51Z INFO  vfio_user_common::guest_memory] DMA_MAP iova=0x0000000000000000 size=0x40000000 offset=0x0 permissions=read/write
+[2026-12-03T15:28:58Z INFO  vfio_display_hid::framebuffer] firmware framebuffer: GPA=0x0000000010000000 64x64 stride=256 fourcc=0x34325258
+[2026-12-03T15:28:59Z INFO  vfio_display_hid::usb::hid::keyboard] USB HID keyboard configured
+[2026-12-03T15:28:59Z INFO  vfio_display_hid::usb::hid::mouse] USB HID tablet configured
+[2026-12-03T15:29:00Z INFO  display::vnc] vnc: client connected from 10.0.2.2:56366
+[2026-12-03T15:29:00Z INFO  display::vnc] vnc: client version: RFB 003.008 (bytes: [52, 46, 42, 20, 30, 30, 33, 2e, 30, 30, 38, 0a]
+[2026-12-03T15:29:00Z INFO  display::vnc] vnc: using RFB 3.8 protocol
+[2026-12-03T15:29:00Z INFO  display::vnc] vnc: sent RFB 3.8 security types (count=1, type=1=None), waiting for client response
+[2026-12-03T15:29:00Z INFO  display::vnc] vnc: client authenticated and connected
+[2026-12-03T15:29:00Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:29:01Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:29:01Z INFO  display::vnc] vnc: key event keysym=0x61 down=true
+[2026-12-03T15:29:01Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:29:01Z INFO  display::vnc] vnc: key event keysym=0x61 down=false
+[2026-12-03T15:29:01Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:29:02Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:29:02Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:29:02Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:29:02Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:29:02Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:29:03Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:29:03Z INFO  display::vnc] vnc: key event keysym=0xffe1 down=true
+[2026-12-03T15:29:03Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:29:05Z INFO  vfio_user] Connection closed
+[2026-12-03T15:29:05Z INFO  vfio_display_hid::server] vfio-user client disconnected; waiting for reconnection
+[2026-12-03T15:29:08Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:29:08Z WARN  display::vnc] vnc: handle_client error from 10.0.2.2:56366: client disconnected
+[2026-12-03T15:29:08Z INFO  vfio_display_hid] received signal 15; shutting down
+
+=== destination device ===
+[2026-12-03T15:28:31Z INFO  display::vnc] vnc: listening on TCP 0.0.0.0:5902
+[2026-12-03T15:28:31Z INFO  vfio_display_hid] vfio-user UHCI and RAMFB VNC: listening on /var/lib/chv-hid-migration/destination/endpoint/device.sock
+[2026-12-03T15:28:31Z INFO  vfio_display_hid] awaiting firmware framebuffer configuration via BAR0
+[2026-12-03T15:28:32Z INFO  vfio_user] Received client version: major = 0 minor = 1 capabilities = Capabilities { max_msg_fds: 1, max_data_xfer_size: 1048576, migration: MigrationCapabilities { pgsize: 4096 } }
+[2026-12-03T15:28:32Z INFO  vfio_user] Sent server version: major = 0 minor = 0 capabilities = Capabilities { max_msg_fds: 1, max_data_xfer_size: 1048576, migration: MigrationCapabilities { pgsize: 4096 } }
+[2026-12-03T15:28:32Z INFO  vfio_user_common::guest_memory] DMA_MAP iova=0x0000000000000000 size=0x40000000 offset=0x0 permissions=read/write
+[2026-12-03T15:28:45Z INFO  vfio_display_hid::framebuffer] firmware framebuffer: GPA=0x0000000010000000 64x64 stride=256 fourcc=0x34325258
+[2026-12-03T15:28:45Z INFO  vfio_display_hid::usb::hid::keyboard] USB HID keyboard configured
+[2026-12-03T15:28:45Z INFO  vfio_display_hid::usb::hid::mouse] USB HID tablet configured
+[2026-12-03T15:28:47Z INFO  display::vnc] vnc: client connected from 10.0.2.2:33476
+[2026-12-03T15:28:47Z INFO  display::vnc] vnc: client version: RFB 003.008 (bytes: [52, 46, 42, 20, 30, 30, 33, 2e, 30, 30, 38, 0a]
+[2026-12-03T15:28:47Z INFO  display::vnc] vnc: using RFB 3.8 protocol
+[2026-12-03T15:28:47Z INFO  display::vnc] vnc: sent RFB 3.8 security types (count=1, type=1=None), waiting for client response
+[2026-12-03T15:28:47Z INFO  display::vnc] vnc: client authenticated and connected
+[2026-12-03T15:28:47Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:28:48Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:28:48Z INFO  display::vnc] vnc: key event keysym=0x70 down=true
+[2026-12-03T15:28:49Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:28:49Z INFO  display::vnc] vnc: key event keysym=0x70 down=false
+[2026-12-03T15:28:49Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:28:49Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:28:49Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:28:49Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:28:49Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:28:49Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:28:50Z INFO  display::vnc] vnc: socket readable, draining input
+[2026-12-03T15:28:50Z WARN  display::vnc] vnc: handle_client error from 10.0.2.2:33476: client disconnected
+[2026-12-03T15:28:50Z INFO  vfio_user] Connection closed
+[2026-12-03T15:28:50Z INFO  vfio_display_hid::server] vfio-user client disconnected; waiting for reconnection
+[2026-12-03T15:29:05Z INFO  vfio_user] Received client version: major = 0 minor = 1 capabilities = Capabilities { max_msg_fds: 1, max_data_xfer_size: 1048576, migration: MigrationCapabilities { pgsize: 4096 } }
+[2026-12-03T15:29:05Z INFO  vfio_user] Sent server version: major = 0 minor = 0 capabilities = Capabilities { max_msg_fds: 1, max_data_xfer_size: 1048576, migration: MigrationCapabilities { pgsize: 4096 } }
+[2026-12-03T15:29:05Z INFO  vfio_user_common::guest_memory] DMA_MAP iova=0x0000000000000000 size=0x40000000 offset=0x0 permissions=read/write
+[2026-12-03T15:29:08Z INFO  vfio_user] Connection closed
+[2026-12-03T15:29:08Z INFO  vfio_display_hid::server] vfio-user client disconnected; waiting for reconnection
+[2026-12-03T15:29:08Z INFO  vfio_display_hid] received signal 15; shutting down

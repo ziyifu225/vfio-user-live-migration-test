@@ -9,6 +9,7 @@ Device migration experiments on NixOS, with source revisions and build environme
 - [QEMU vfio-user migration with SPDK](experiments/qemu-vfio-user-migration/README.md)
 - [QEMU CPR transfer and file descriptor handling](experiments/qemu-cpr-transfer/README.md)
 - [Cloud Hypervisor memfds migration with independent SPDK NVMe backends](experiments/cloud-hypervisor-vfio-user-migration/README.md)
+- [Cloud Hypervisor memfds migration with vfio-display-hid](experiments/cloud-hypervisor-hid-migration/README.md)
 
 See each experiment's README for its environment, usage, permissions, and results.
 

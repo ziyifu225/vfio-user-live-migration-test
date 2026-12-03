@@ -1,0 +1,16 @@
+{"consumer": "CHV", "revision": "96bd3afd6d618102dcd4ca4782276468bb62f3ab", "name": "vfio_user", "version": "0.1.8", "source": null, "manifest": "vfio-protocol/vfio-user/Cargo.toml", "protocol_revision": "9bbfb58eda399c2eb58a794ba1e97d862cdf2ace", "draft_pr": 156, "draft_commit": "5d3da4d0fba667171439c413eafdaf5a0f6a0ef9", "patch_sha256": "65e972b62ed10d675d89ae083e967e9672b462ae0b98a8208a16c18cd55cad9c", "library_sha256": "4137be0e66a3521e4578617cff3bee5963113969e19dbd9e795fc069f4b81d45"}
+vfio_user v0.1.8 (/build/chv-hid-pr156-source/vfio-protocol/vfio-user)
+├── pci v0.1.0 (/build/chv-hid-pr156-source/pci)
+│   ├── devices v0.1.0 (/build/chv-hid-pr156-source/devices)
+│   │   └── vmm v0.1.0 (/build/chv-hid-pr156-source/vmm)
+│   │       ├── cloud-hypervisor v55.0.0 (/build/chv-hid-pr156-source/cloud-hypervisor)
+│   │       └── offload_daemon v0.1.0 (/build/chv-hid-pr156-source/offload_daemon)
+│   ├── virtio-devices v0.1.0 (/build/chv-hid-pr156-source/virtio-devices)
+│   │   └── vmm v0.1.0 (/build/chv-hid-pr156-source/vmm) (*)
+│   └── vmm v0.1.0 (/build/chv-hid-pr156-source/vmm) (*)
+└── vmm v0.1.0 (/build/chv-hid-pr156-source/vmm) (*)
+{"consumer": "HID", "revision": "4ee643fc020b23a2287c893406c4acbbdabf41ad", "name": "vfio_user", "version": "0.1.8", "source": null, "manifest": "vfio-protocol/vfio-user/Cargo.toml", "protocol_revision": "9bbfb58eda399c2eb58a794ba1e97d862cdf2ace", "draft_pr": 156, "draft_commit": "5d3da4d0fba667171439c413eafdaf5a0f6a0ef9", "patch_sha256": "65e972b62ed10d675d89ae083e967e9672b462ae0b98a8208a16c18cd55cad9c", "library_sha256": "4137be0e66a3521e4578617cff3bee5963113969e19dbd9e795fc069f4b81d45"}
+vfio_user v0.1.8 (/build/hid-pr156-source/vfio-protocol/vfio-user)
+├── vfio-display-hid v0.1.0 (/build/hid-pr156-source)
+└── vfio_user_common v0.1.0 (/build/hid-pr156-source/crates/vfio-user-common)
+    └── vfio-display-hid v0.1.0 (/build/hid-pr156-source)
