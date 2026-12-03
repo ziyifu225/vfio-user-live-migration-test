@@ -1,0 +1,22 @@
+{"role": "destination", "action": "RFB connected", "width": 64, "height": 64}
+{"role": "destination", "action": "frame", "guest_sequence": 2}
+{"role": "destination", "action": "key", "keysym": 112, "down": true}
+{"role": "destination", "action": "key", "keysym": 112, "down": false}
+{"role": "destination", "action": "pointer", "x": 17, "y": 29, "buttons": 0}
+{"role": "destination", "action": "pointer", "x": 17, "y": 29, "buttons": 1}
+{"role": "destination", "action": "pointer", "x": 17, "y": 29, "buttons": 0}
+{"role": "destination", "action": "pointer", "x": 45, "y": 11, "buttons": 0}
+{"role": "destination", "action": "pointer", "x": 45, "y": 11, "buttons": 8}
+{"role": "destination", "action": "pointer", "x": 45, "y": 11, "buttons": 0}
+{"role": "source", "action": "RFB connected", "width": 64, "height": 64}
+{"role": "source", "action": "frame", "guest_sequence": 1}
+{"role": "source", "action": "key", "keysym": 97, "down": true}
+{"role": "source", "action": "key", "keysym": 97, "down": false}
+{"role": "source", "action": "pointer", "x": 17, "y": 29, "buttons": 0}
+{"role": "source", "action": "pointer", "x": 17, "y": 29, "buttons": 1}
+{"role": "source", "action": "pointer", "x": 17, "y": 29, "buttons": 0}
+{"role": "source", "action": "pointer", "x": 45, "y": 11, "buttons": 0}
+{"role": "source", "action": "pointer", "x": 45, "y": 11, "buttons": 8}
+{"role": "source", "action": "pointer", "x": 45, "y": 11, "buttons": 0}
+{"role": "source", "action": "key", "keysym": 65505, "down": true}
+{"role": "source", "action": "pointer", "x": 48, "y": 16, "buttons": 1}

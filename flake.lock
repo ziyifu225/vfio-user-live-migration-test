@@ -127,13 +127,32 @@
         "qemu-testfloat": "qemu-testfloat",
         "qemu-usb-11-1-3": "qemu-usb-11-1-3",
         "qemu-vfio-user": "qemu-vfio-user",
+        "rust-vmm-vfio-hid": "rust-vmm-vfio-hid",
         "spdk-ipsec-mb": "spdk-ipsec-mb",
         "spdk-ipsec-mb-v26-09": "spdk-ipsec-mb-v26-09",
         "spdk-isal-v26-09": "spdk-isal-v26-09",
         "spdk-libvfio-user": "spdk-libvfio-user",
         "spdk-libvfio-user-v26-09": "spdk-libvfio-user-v26-09",
         "spdk-vfio-user": "spdk-vfio-user",
-        "spdk-vfio-user-v26-09": "spdk-vfio-user-v26-09"
+        "spdk-vfio-user-v26-09": "spdk-vfio-user-v26-09",
+        "vfio-display-hid": "vfio-display-hid"
+      }
+    },
+    "rust-vmm-vfio-hid": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795619931,
+        "narHash": "sha256-MZyYxEDdM6eN90IAd19rtRG1Nw8Mwv36jqal2iW4ifk=",
+        "owner": "ziyifu225",
+        "repo": "vfio",
+        "rev": "9bbfb58eda399c2eb58a794ba1e97d862cdf2ace",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ziyifu225",
+        "repo": "vfio",
+        "rev": "9bbfb58eda399c2eb58a794ba1e97d862cdf2ace",
+        "type": "github"
       }
     },
     "spdk-ipsec-mb": {
@@ -253,6 +272,24 @@
         "repo": "spdk",
         "rev": "b3a035839dec7d9f8d4452cc8d8076d92e3fc8c4",
         "type": "github"
+      }
+    },
+    "vfio-display-hid": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1789500043,
+        "narHash": "sha256-dlNvq78YobhOq65QETHAGuSVHDSZjOQuYnnnnzYreIg=",
+        "ref": "main",
+        "rev": "4ee643fc020b23a2287c893406c4acbbdabf41ad",
+        "revCount": 24,
+        "type": "git",
+        "url": "ssh://git@gitlab.cyberus-technology.de/gonzo/vfio-display-hid.git"
+      },
+      "original": {
+        "ref": "main",
+        "rev": "4ee643fc020b23a2287c893406c4acbbdabf41ad",
+        "type": "git",
+        "url": "ssh://git@gitlab.cyberus-technology.de/gonzo/vfio-display-hid.git"
       }
     }
   },

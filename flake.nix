@@ -2,6 +2,14 @@
   description = "Pinned, command-line migration experiments on NixOS";
 
   inputs = {
+    rust-vmm-vfio-hid = {
+      url = "github:ziyifu225/vfio/9bbfb58eda399c2eb58a794ba1e97d862cdf2ace";
+      flake = false;
+    };
+    vfio-display-hid = {
+      url = "git+ssh://git@gitlab.cyberus-technology.de/gonzo/vfio-display-hid.git?ref=main&rev=4ee643fc020b23a2287c893406c4acbbdabf41ad";
+      flake = false;
+    };
     cloud-hypervisor-v55 = {
       url = "github:ziyifu225/cloud-hypervisor/96bd3afd6d618102dcd4ca4782276468bb62f3ab";
       flake = false;
@@ -61,6 +69,8 @@
     {
       self,
       cloud-hypervisor-v55,
+      rust-vmm-vfio-hid,
+      vfio-display-hid,
       nixpkgs,
       qemu-usb-11-1-3,
       qemu-vfio-user,
@@ -112,6 +122,12 @@
         cloudHypervisorSource = cloud-hypervisor-v55;
         spdk = cprTransfer.packages.qemu-cpr-transfer-spdk;
       };
+      cloudHypervisorHidMigration = import ./experiments/cloud-hypervisor-hid-migration {
+        inherit pkgs;
+        cloudHypervisorSource = cloud-hypervisor-v55;
+        protocolSource = rust-vmm-vfio-hid;
+        hidSource = vfio-display-hid;
+      };
     in
     {
       packages.${system} =
@@ -119,6 +135,7 @@
         // vfioUserMigration.packages
         // cprTransfer.packages
         // cloudHypervisorMigration.packages
+        // cloudHypervisorHidMigration.packages
         // {
           qemu-physical-device = experiment.runner;
           qemu-physical-device-qemu = experiment.qemu;
@@ -131,6 +148,7 @@
         // vfioUserMigration.apps
         // cprTransfer.apps
         // cloudHypervisorMigration.apps
+        // cloudHypervisorHidMigration.apps
         // {
           qemu-physical-device = {
             type = "app";
@@ -149,6 +167,7 @@
         // vfioUserMigration.checks
         // cprTransfer.checks
         // cloudHypervisorMigration.checks
+        // cloudHypervisorHidMigration.checks
         // {
           runner =
             pkgs.runCommand "migration-runner-tests"

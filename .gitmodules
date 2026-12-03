@@ -18,3 +18,11 @@
 	path = source/cloud-hypervisor-v55.0
 	url = https://github.com/ziyifu225/cloud-hypervisor.git
 	branch = master-thesis
+[submodule "source/rust-vmm-vfio"]
+	path = source/rust-vmm-vfio
+	url = https://github.com/ziyifu225/vfio.git
+	branch = master-thesis
+[submodule "source/vfio-display-hid"]
+	path = source/vfio-display-hid
+	url = git@gitlab.cyberus-technology.de:gonzo/vfio-display-hid.git
+	branch = main

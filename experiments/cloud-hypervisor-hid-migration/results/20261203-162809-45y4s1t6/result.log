@@ -1,0 +1,19 @@
+Result: FAIL
+Native migration completion: PASS
+Destination VM running: PASS
+Shared guest RAM: PASS
+Same guest and USB devices: FAIL
+Destination RAMFB/VNC restoration: NOT CONFIRMED
+Held key/button continuity and release: NOT CONFIRMED
+Fresh destination keyboard events: NOT CONFIRMED
+Fresh destination tablet events: NOT CONFIRMED
+Destination INTx eventfd binding: PASS
+Destination HID interrupt delivery: NOT CONFIRMED
+Destination USB/controller health: FAIL
+Preparation checks:
+Identical PR 156 protocol dependency: PASS
+Protocol migration-v2 roundtrip: PASS
+Source pre-migration device check: PASS
+Destination pre-migration device check: PASS
+Failure stage: guest and held input continuity
+Failure: Destination USB/controller state lost: [   12.938203] usb 1-1: USB disconnect, device number 2
