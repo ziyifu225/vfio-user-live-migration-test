@@ -1,7 +1,0 @@
-Result: PASS
-VM migration: PASS
-Migration mode: normal (stopped-source full RAM copy)
-Full RAM transferred: PASS
-Migration dirty logging skipped: PASS
-Native device-state transfer: PASS
-Destination NVMe reads: PASS

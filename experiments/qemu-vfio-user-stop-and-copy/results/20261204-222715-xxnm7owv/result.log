@@ -1,9 +1,0 @@
-Result: FAIL
-VM migration: PASS
-Migration mode: normal (stopped-source full RAM copy)
-Independent source/destination RAM: PASS
-Full RAM transferred: NOT CONFIRMED
-Migration dirty logging skipped: PASS
-Native device-state transfer: NOT CONFIRMED
-Destination NVMe reads: NOT CONFIRMED
-Failure: {'total': 268967936, 'postcopy-requests': 0, 'dirty-sync-count': 1, 'multifd-bytes': 0, 'pages-per-second': 0, 'downtime-bytes': 159980760, 'page-size': 4096, 'remaining': 0, 'postcopy-bytes': 0, 'mbps': 1073.7092908633697, 'transferred': 160116898, 'dirty-sync-missed-zero-copy': 0, 'precopy-bytes': 0, 'duplicate': 26743, 'dirty-pages-rate': 0, 'normal-bytes': 159428608, 'normal': 38923}

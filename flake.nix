@@ -108,6 +108,15 @@
         ipsecSource = spdk-ipsec-mb-v26-09;
         isalSource = spdk-isal-v26-09;
       };
+      stopAndCopyMigration = import ./experiments/qemu-vfio-user-stop-and-copy {
+        inherit pkgs testutils;
+        qemuBase = experiment.qemu;
+        qemuSource = qemu-vfio-user;
+        spdkSource = spdk-vfio-user-v26-09;
+        libvfioUserSource = spdk-libvfio-user-v26-09;
+        ipsecSource = spdk-ipsec-mb-v26-09;
+        isalSource = spdk-isal-v26-09;
+      };
       cprTransfer = import ./experiments/qemu-cpr-transfer {
         inherit pkgs testutils;
         qemuBase = experiment.qemu;
@@ -133,6 +142,7 @@
       packages.${system} =
         sameHostMigration.packages
         // vfioUserMigration.packages
+        // stopAndCopyMigration.packages
         // cprTransfer.packages
         // cloudHypervisorMigration.packages
         // cloudHypervisorHidMigration.packages
@@ -146,6 +156,7 @@
       apps.${system} =
         sameHostMigration.apps
         // vfioUserMigration.apps
+        // stopAndCopyMigration.apps
         // cprTransfer.apps
         // cloudHypervisorMigration.apps
         // cloudHypervisorHidMigration.apps
@@ -165,6 +176,7 @@
       checks.${system} =
         sameHostMigration.checks
         // vfioUserMigration.checks
+        // stopAndCopyMigration.checks
         // cprTransfer.checks
         // cloudHypervisorMigration.checks
         // cloudHypervisorHidMigration.checks
